@@ -1,0 +1,27 @@
+[project]
+name = "mygs1-gi-converter"
+version = "1.0.0"
+description = "MyGS1 upload and GI converter with conservative RapidFuzz header and reference mapping"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1.5,<4",
+    "python-calamine>=0.9.1",
+    "rapidfuzz>=3.14,<4",
+    "tkinterdnd2>=0.7,<1",
+    "xlrd>=2.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "xlwt>=1.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+cache_dir = ".cache/pytest/cache"
+norecursedirs = ["artifacts", ".cache", ".venv", "fixtures"]
+
+[tool.uv]
+cache-dir = "D:/pythonwork/Mygs1-Gsync Auto/src/.cache/uv"
