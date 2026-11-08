@@ -1,0 +1,31 @@
+{
+  "restored_files": [
+    "converter/mapping.py",
+    "converter/flexible.py",
+    "converter/text.py",
+    "converter/routing.py",
+    "converter/gui.py",
+    "converter/dropdowns.py",
+    "converter/units.py",
+    "tests/test_routing.py",
+    "tests/test_modes.py"
+  ],
+  "archived_additions": [
+    "tests/test_md_ingestion.py",
+    "tests/test_unit_reference_regression.py",
+    "tests/fixtures/md-ingestion",
+    "tests/fixtures/unit-reference",
+    "tests/artifacts/unit-reference"
+  ],
+  "before_sha256": {
+    "converter/mapping.py": "902ceed604a7801bbd878984406dd6041a6d68924db2a335ad8ca6845f867258",
+    "converter/flexible.py": "7eff13ac364a15b7c807543acc0394ab7475021b8b4a38ba965c6992fffc79fb",
+    "converter/text.py": "89cadbe762426584604b49047d359fef907915888f1f33229176a54d623651ee",
+    "converter/routing.py": "c34ae586064f7832f82ed7b8b12cb5b54c47ed83c40f4a34d7f3cd402fc5a3a8",
+    "converter/gui.py": "9141a5dfb777cff4e2f69310349ec74d6bc2d579d260d15ea5e961f7431ce3b6",
+    "converter/dropdowns.py": "d23f0170d072e61b4630f3d3eb49b39532a492bf3edda9165d10a53835e83e84",
+    "converter/units.py": "ad96249efdf3be1d5ab1416d8aba26007cca38c6dd48cc60ce0353afb27ff1d3",
+    "tests/test_routing.py": "7ee804603bfaad8c597286e85c0f43fc4a360f59ba862174c9f3810cdaec23f9",
+    "tests/test_modes.py": "e7544278964c81c5fc6981d294a6246a904ca0cc3ee665553dcdf86e09f1de7c"
+  }
+}
