@@ -1,0 +1,560 @@
+{
+  "workflow": "general",
+  "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\gs1.xlsx",
+  "selected_sheet": "Barcodes",
+  "header_row": 1,
+  "first_product_row": 6,
+  "field_mapping": {
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "22295b0770391c156b957efcf625268762b0286e5b8bcd5e15a6585b9582815c",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\gs1.xlsx",
+      "Barcodes",
+      6
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\gs1.xlsx",
+      "Barcodes",
+      7
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\gs1.xlsx",
+      "Barcodes",
+      8
+    ]
+  ],
+  "destinations": {
+    "6": "MyGS1",
+    "7": "MyGS1",
+    "8": "Import"
+  },
+  "ready_source_rows": {},
+  "rejected_source_rows": [
+    6,
+    7,
+    8
+  ],
+  "row_issues": {
+    "6": [
+      "Eng Charc in Brnd Arab",
+      "Eng Charc in Func Arab"
+    ],
+    "7": [
+      "Eng Charc in Brnd Arab",
+      "Eng Charc in Func Arab"
+    ],
+    "8": [
+      "Eng Charc in Brnd Arab",
+      "Eng Charc in Func Arab"
+    ]
+  },
+  "details": {
+    "6": [
+      "English letters in Brand Name Arabic: PCR",
+      "English letters in Functional Name Arabic: PCR"
+    ],
+    "7": [
+      "English letters in Brand Name Arabic: PCR",
+      "English letters in Functional Name Arabic: PCR"
+    ],
+    "8": [
+      "English letters in Brand Name Arabic: PCR",
+      "English letters in Functional Name Arabic: PCR"
+    ]
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "GPC",
+      "source_value": "Medical Devices",
+      "original": "Medical Devices",
+      "english": "Medical Devices",
+      "arabic": "الأجهزة الطبية",
+      "code": "10005844",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 9.677419354838719,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Medical Devices",
+          "code": "10005844",
+          "score": 100.0
+        },
+        {
+          "english": "Medical Services",
+          "code": "10007601",
+          "score": 90.32
+        },
+        {
+          "english": "Veterinary Medical Devices",
+          "code": "10006412",
+          "score": 73.17
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "GPC",
+      "source_value": "Medical Devices",
+      "original": "Medical Devices",
+      "english": "Medical Devices",
+      "arabic": "الأجهزة الطبية",
+      "code": "10005844",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 9.677419354838719,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Medical Devices",
+          "code": "10005844",
+          "score": 100.0
+        },
+        {
+          "english": "Medical Services",
+          "code": "10007601",
+          "score": 90.32
+        },
+        {
+          "english": "Veterinary Medical Devices",
+          "code": "10006412",
+          "score": 73.17
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "MyGS1"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "Import"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "GPC",
+      "source_value": "Medical Devices",
+      "original": "Medical Devices",
+      "english": "Medical Devices",
+      "arabic": "الأجهزة الطبية",
+      "code": "10005844",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 9.677419354838719,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Medical Devices",
+          "code": "10005844",
+          "score": 100.0
+        },
+        {
+          "english": "Medical Services",
+          "code": "10007601",
+          "score": 90.32
+        },
+        {
+          "english": "Veterinary Medical Devices",
+          "code": "10006412",
+          "score": 73.17
+        }
+      ],
+      "destination": "Import"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "Import"
+    }
+  ],
+  "original_source_values": {
+    "6": [
+      null,
+      6225000864726,
+      "GTIN",
+      "Real-time PCR system model: Gentier 48R",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي – موديل: جنتير ٤٨ آر",
+      " Real time PCR machine, 48 wells and 2 filters",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي، بسعة 48 بئرًا ومزوّد بمرشّحين ضوئيين.",
+      "Y014H",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "7": [
+      null,
+      6225000864719,
+      "GTIN",
+      "Real-time PCR system model: Gentier mini",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي – موديل: جنتير ميني",
+      "Real time PCR machine, 16 wells and 2 filters",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي، بسعة 16 بئرًا ومزوّد بمرشّحين ضوئيين.",
+      "Y011H",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "8": [
+      null,
+      null,
+      "GTIN",
+      "Real-time PCR system model: Gentier 96R ",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي – موديل: جنتير ٩٦ آر",
+      "Real time PCR machine, 96 wells and 4 filters",
+      "جهاز تفاعل البوليميراز المتسلسل (PCR) في الوقت الحقيقي، بسعة 96 بئرًا ومزوّد بأربعه مرشحات ضوئيه.",
+      "Y012H",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ]
+  },
+  "company_id": null,
+  "source_product_count": 3,
+  "candidate_counts": {
+    "MyGS1": 2,
+    "GI": 0,
+    "Import": 1
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 0,
+    "Import": 0
+  },
+  "unique_rejected_count": 3,
+  "outputs": {},
+  "issue_files": {
+    "Eng Charc in Brnd Arab_MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\artifacts\\Language_Issues_Verified\\115150\\gs1_20261115_160712\\Eng Charc in Brnd Arab_MyGS1_2_115150.xlsx",
+    "Eng Charc in Func Arab_MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\artifacts\\Language_Issues_Verified\\115150\\gs1_20261115_160712\\Eng Charc in Func Arab_MyGS1_2_115150.xlsx",
+    "Eng Charc in Brnd Arab_Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\artifacts\\Language_Issues_Verified\\115150\\gs1_20261115_160712\\Eng Charc in Brnd Arab_Import_1_115150.xlsx",
+    "Eng Charc in Func Arab_Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\artifacts\\Language_Issues_Verified\\115150\\gs1_20261115_160712\\Eng Charc in Func Arab_Import_1_115150.xlsx"
+  }
+}

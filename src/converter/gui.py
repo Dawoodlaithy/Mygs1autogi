@@ -19,6 +19,8 @@ from .modes import md_general, import_mode, pharma
 from .runner import run_files, upload_workflow, workflow_name
 from .routing import HELP as ROUTING_HELP, family as product_family
 from .attachments import EXCEL_FILETYPES, validate_attachments
+from .mygs1_review import create_review
+from .gtk_review import create_gtk_issue_files
 
 DROP_HINT = 'Drag Excel files here or click Browse / Attach Excel.'
 RUNNING_DROP_MESSAGE = 'Conversion is running. Add files after the current run finishes.'
@@ -59,31 +61,16 @@ class ConverterApp:
         input_dir.mkdir(parents=True, exist_ok=True)
         options.output_dir.mkdir(parents=True, exist_ok=True)
         root.title("MyGS1 Validator and GI Converter")
-        root.geometry("1080x780")
-        root.minsize(850, 650)
+        root.geometry("1440x940")
+        root.minsize(1100, 800)
         root.protocol("WM_DELETE_WINDOW", self.close)
-        style = ttk.Style(root)
-        if "vista" in style.theme_names():
-            style.theme_use("vista")
-        style.configure("Title.TLabel", font=("Segoe UI", 18, "bold"))
-        style.configure("Subtitle.TLabel", foreground="#526170")
-        body = ttk.Frame(root, padding=20)
-        body.pack(fill="both", expand=True)
-        body.columnconfigure(0, weight=1)
-        body.rowconfigure(3, weight=1)
-        body.rowconfigure(6, weight=1)
-        body.rowconfigure(8, weight=2)
-        ttk.Label(body, text="MyGS1 Validator and GI Converter", style="Title.TLabel").grid(row=0, column=0, sticky="w")
-        ttk.Label(body, text=ROUTING_HELP,
-                  style="Subtitle.TLabel").grid(row=1, column=0, sticky="w", pady=(3, 12))
-
-        modes = ttk.LabelFrame(body, text="Conversion mode", padding=10)
-        modes.grid(row=2, column=0, sticky="ew", pady=(0, 12))
+        from .ui_theme import build_dashboard
+        body, modes, run_card, company_card, references, notebook, log_page = build_dashboard(self)
         self.mode = tk.StringVar(value=options.mode)
         self.controls = []
         for col, (key, handler) in enumerate(HANDLERS.items()):
             button = ttk.Radiobutton(modes, text=handler.LABEL, variable=self.mode, value=key, command=self.update_mode)
-            button.grid(row=0, column=col, sticky="w", padx=(0, 25))
+            button.grid(row=0, column=col, sticky="w", padx=(0, 12))
             self.controls.append(button)
         self.description = tk.StringVar()
         self.md_general = tk.BooleanVar(value=options.general if options.mode == "md" else False)
@@ -94,47 +81,48 @@ class ConverterApp:
         self._md_exception_active = False
         self._exception_before_md = options.exception
         self.exception_check = ttk.Checkbutton(modes, text="Exception", variable=self.exception)
-        self.exception_check.grid(row=0, column=5, sticky="w", padx=(0, 15))
+        self.exception_check.grid(row=2, column=0, columnspan=2, sticky="w", pady=4)
         self.controls.append(self.exception_check)
-        ttk.Label(modes, textvariable=self.description, wraplength=900).grid(row=1, column=0, columnspan=6, sticky="w", pady=(8, 0))
+        ttk.Label(modes, textvariable=self.description, wraplength=480).grid(row=1, column=0, columnspan=5, sticky="w", pady=(8, 0))
         self.exception_help = tk.StringVar()
-        ttk.Label(modes, textvariable=self.exception_help).grid(row=3, column=0, columnspan=7, sticky="w", pady=(5, 0))
-        ttk.Label(modes, text="Ticket ID (required)").grid(row=0, column=6, sticky="e", padx=(20, 8))
+        ttk.Label(modes, textvariable=self.exception_help, wraplength=480, style="Muted.TLabel").grid(row=3, column=0, columnspan=7, sticky="w", pady=(5, 0))
+        ttk.Label(run_card, text="Ticket ID (required) *").pack(anchor="w", pady=(0, 8))
         self.ticket_id = tk.StringVar(value=options.ticket_id)
-        self.ticket_entry = ttk.Entry(modes, textvariable=self.ticket_id, width=28)
-        self.ticket_entry.grid(row=0, column=7, sticky="ew")
-        modes.columnconfigure(7, weight=1)
+        self.ticket_entry = ttk.Entry(run_card, textvariable=self.ticket_id, width=28)
+        self.ticket_entry.pack(fill="x", ipady=4)
         self.controls.append(self.ticket_entry)
         self.ticket_hint = tk.StringVar()
-        ttk.Label(modes, textvariable=self.ticket_hint, foreground="#A03520").grid(row=2, column=0, columnspan=6, sticky="w", pady=(5, 0))
+        ttk.Label(run_card, textvariable=self.ticket_hint, foreground="#A03520", wraplength=260).pack(anchor="w", pady=6)
         self.general_controls = ttk.Frame(modes)
         self.general_controls.grid(row=4, column=0, columnspan=7, sticky="ew", pady=(8, 0))
         self.general_template = tk.StringVar(value=str(options.template) if options.mode == "general" and options.template else "")
         self.md_template = tk.StringVar(value=str(options.template) if options.mode == "md" and options.general and options.template else "")
         self.template_message = tk.StringVar(value=MISSING_TEMPLATE)
-        ttk.Label(self.general_controls, textvariable=self.template_message, wraplength=750).pack(side="left", padx=8)
+        ttk.Label(self.general_controls, textvariable=self.template_message, wraplength=380).pack(side="left", padx=8)
         template_button = ttk.Button(self.general_controls, text="Browse", command=self.browse_general_template)
         template_button.pack(side="left")
         self.controls.append(template_button)
-        self.gsync_controls = ttk.Frame(modes)
-        self.gsync_controls.grid(row=6, column=0, columnspan=7, sticky='ew', pady=6)
+        self.gsync_controls = ttk.Frame(company_card)
+        self.gsync_controls.grid(row=0, column=0, sticky="ew")
+        company_card.columnconfigure(0, weight=1)
         self.company_id = tk.StringVar(value=options.company_id or '')
         self.mapping_profile = tk.StringVar(value=str(options.mapping_profile or ''))
         self.company_ids=dict(options.company_ids or {})
-        ttk.Label(self.gsync_controls, text='Default Company ID (GI only)').pack(side='left')
+        ttk.Label(self.gsync_controls, text='Fallback for GI rows without a Company ID', wraplength=230, style='Muted.TLabel').pack(anchor='w', pady=(0, 10))
         company_entry = ttk.Entry(self.gsync_controls, textvariable=self.company_id, width=18)
-        company_entry.pack(side='left', padx=6)
-        profile_entry = ttk.Entry(self.gsync_controls, textvariable=self.mapping_profile, width=35)
-        profile_entry.pack(side='left', padx=6)
+        company_entry.pack(fill='x', ipady=4)
+        profile_entry = ttk.Entry(run_card, textvariable=self.mapping_profile, width=35)
+        profile_entry.pack(fill='x', pady=6)
         def browse_profile():
             selected = filedialog.askopenfilename(parent=self.root, title='Load confirmed mapping profile', filetypes=[('Mapping profile','*.json')])
             if selected:
                 self.mapping_profile.set(selected)
-        profile_button = ttk.Button(self.gsync_controls, text='Mapping profile', command=browse_profile)
-        profile_button.pack(side='left')
+        profile_button = ttk.Button(run_card, text='Mapping Profile', command=browse_profile)
+        self.profile_button = profile_button
+        profile_button.pack(fill='x')
         self.controls.extend([company_entry, profile_entry, profile_button])
-        per_file_id=ttk.Button(self.gsync_controls,text='Set selected file Company ID',command=self.set_file_company_id)
-        per_file_id.pack(side='left',padx=5);self.controls.append(per_file_id)
+        per_file_id=ttk.Button(run_card,text='Set Selected File Company ID',command=self.set_file_company_id)
+        per_file_id.pack(fill='x',pady=(6,0));self.controls.append(per_file_id)
         self.import_controls=ttk.Frame(modes)
         self.import_controls.grid(row=7,column=0,columnspan=8,sticky='ew',pady=6)
         self.import_type=tk.StringVar(value={'general':'General','md':'MD'}.get(options.import_type,''))
@@ -152,7 +140,7 @@ class ConverterApp:
         self.pharma_profiles={}
         self.pharma_reviewed=None
         ttk.Label(self.pharma_controls,text='Pharma reference template:').grid(row=0,column=0,sticky='w')
-        ttk.Label(self.pharma_controls,textvariable=self.pharma_template,wraplength=450).grid(row=0,column=1,sticky='w',padx=5)
+        ttk.Label(self.pharma_controls,textvariable=self.pharma_template,wraplength=250).grid(row=0,column=1,sticky='w',padx=5)
         browse_reference=ttk.Button(self.pharma_controls,text='Browse Reference Template',command=self.browse_pharma_reference)
         browse_reference.grid(row=0,column=2,sticky='w')
         self.pharma_selector=ttk.Combobox(self.pharma_controls,textvariable=self.pharma_output,values=['Automatic by GTIN'],state='readonly',width=24)
@@ -167,22 +155,22 @@ class ConverterApp:
         initial_family='pharma' if options.mode=='pharma' else 'md' if options.mode=='md' or options.mode=='import' and options.import_type=='md' else 'general'
         for dest,value in (('MyGS1',options.upload_template),('GI',options.gi_template),('Import',options.import_template)):
             if value:self.destination_templates[(initial_family,dest)]=Path(value)
-        routing_controls=ttk.Frame(modes);routing_controls.grid(row=9,column=0,columnspan=8,sticky='ew',pady=4)
+        routing_controls=ttk.Frame(references);routing_controls.pack(fill="x", pady=4)
         for dest in ('MyGS1','GI','Import'):
             button=ttk.Button(routing_controls,text=f'{dest} destination reference',command=lambda d=dest:self.browse_destination_template(d))
             button.pack(side='left',padx=4);self.controls.append(button)
         self.routing_hint=tk.StringVar()
-        ttk.Label(modes,textvariable=self.routing_hint,wraplength=900).grid(row=10,column=0,columnspan=8,sticky='w')
+        ttk.Label(references,textvariable=self.routing_hint,wraplength=480,style='Muted.TLabel').pack(fill='x',pady=6)
 
-        attachments = ttk.LabelFrame(body, text="Excel attachments — only listed files will be processed", padding=10)
-        attachments.grid(row=3, column=0, sticky="nsew")
+        attachments = ttk.LabelFrame(body, text="Excel Attachments", padding=10)
+        attachments.grid(row=3, column=1, columnspan=2, sticky="nsew", padx=(10,0), pady=(0,10))
         self.attachments = attachments
         attachments.columnconfigure(0, weight=1)
         attachments.rowconfigure(1, weight=1)
         self.drop_hint = tk.StringVar(value=DROP_HINT)
         self.drop_label = ttk.Label(attachments, textvariable=self.drop_hint, wraplength=900)
         self.drop_label.grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 6))
-        self.file_list = tk.Listbox(attachments, selectmode="extended", height=5, exportselection=False)
+        self.file_list = tk.Listbox(attachments, selectmode="extended", height=2, exportselection=False, bg="#f7faff", fg="#102547", selectbackground="#1769c2", relief="flat", highlightthickness=1, highlightbackground="#c7d7ed", font=("Segoe UI", 10))
         self.file_list.grid(row=1, column=0, sticky="nsew")
         self._drop_background = self.file_list.cget('background')
         scroll = ttk.Scrollbar(attachments, orient="vertical", command=self.file_list.yview)
@@ -200,39 +188,52 @@ class ConverterApp:
             self._drop_widgets.append(button)
 
         actions = ttk.Frame(body)
-        actions.grid(row=4, column=0, sticky="ew", pady=12)
+        actions.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(0,10))
         self.completed_runs = []
         self.organized_folder = None
         self.done_button = ttk.Button(actions, text='Task Done', command=self.task_done, state='disabled')
-        self.done_button.pack(side='left', padx=10)
-        self.run_button = ttk.Button(actions, text="Run conversion", command=self.start_run)
-        self.run_button.pack(side="left")
+        self.done_button.pack(side='left', padx=8)
+        self.run_button = ttk.Button(actions, text="Run Conversion", style="Run.TButton", command=self.start_run)
+        self.run_button.pack(side="left", before=self.done_button)
+        review_button = ttk.Menubutton(actions, text='Issue GTK')
+        review_menu = tk.Menu(review_button, tearoff=False)
+        review_menu.add_command(label='1. MyGS1 Issue Review', command=self.review_mygs1_issues)
+        review_menu.add_command(label='2. Collect GTK Errors', command=self.review_gtk_issues)
+        review_button.configure(menu=review_menu)
+        review_button.pack(side='left', padx=8)
+        self.controls.append(review_button)
         ttk.Button(actions, text="Open Output Folder", command=self.open_output).pack(side="left", padx=10)
         self.progress = ttk.Progressbar(actions, mode="indeterminate")
         self.progress.pack(side="right", fill="x", expand=True, padx=(20, 0))
         self.status = tk.StringVar(value="Attach one or more Excel files to begin.")
-        ttk.Label(body, textvariable=self.status).grid(row=5, column=0, sticky="w", pady=(0, 6))
+        ttk.Label(body, textvariable=self.status, style="Muted.TLabel", wraplength=1050).grid(row=7, column=0, columnspan=3, sticky="ew", pady=(8,0))
 
-        results_frame = ttk.LabelFrame(body, text="Results — select a row and press Ctrl+C to copy", padding=8)
-        results_frame.grid(row=6, column=0, sticky="nsew")
+        results_frame = ttk.Frame(notebook, padding=8)
+        notebook.insert(0, results_frame, text="  Results  ")
+        notebook.select(results_frame)
+        toolbar = ttk.Frame(results_frame)
+        toolbar.grid(row=0, column=0, sticky="ew", pady=(0,8))
+        ttk.Label(toolbar, text="Results - Select a row and press Ctrl+C to copy", style="Muted.TLabel").pack(side="left")
+        ttk.Button(toolbar, text="Export to Excel", command=self.export_results).pack(side="right")
         results_frame.columnconfigure(0, weight=1)
-        results_frame.rowconfigure(0, weight=1)
+        results_frame.rowconfigure(1, weight=1)
         columns = ("file", "ticket", "status", "input", "mygs1", "gi", "import", "issues", "review", "output")
         self.results = ttk.Treeview(results_frame, columns=columns, show="headings", height=4)
         for name, label, width in zip(columns, ("Input file", "Ticket ID", "Status", "Total read", "MyGS1 ready/candidates", "GI ready/candidates", "Import ready/candidates", "Rejected/blocked", "GPC review", "Generated paths / error"),
                                       (110, 70, 90, 60, 120, 120, 120, 100, 75, 300)):
             self.results.heading(name, text=label)
             self.results.column(name, width=width, minwidth=50, stretch=name == "output")
-        self.results.grid(row=0, column=0, sticky="nsew")
+        self.results.grid(row=1, column=0, sticky="nsew")
         ybar = ttk.Scrollbar(results_frame, orient="vertical", command=self.results.yview)
-        ybar.grid(row=0, column=1, sticky="ns")
+        ybar.grid(row=1, column=1, sticky="ns")
         xbar = ttk.Scrollbar(results_frame, orient="horizontal", command=self.results.xview)
-        xbar.grid(row=1, column=0, sticky="ew")
+        xbar.grid(row=2, column=0, sticky="ew")
         self.results.configure(yscrollcommand=ybar.set, xscrollcommand=xbar.set)
         self.results.bind("<Control-c>", self.copy_results)
-        ttk.Label(body, text="Activity log (select text and press Ctrl+C to copy)").grid(row=7, column=0, sticky="w", pady=(12, 4))
-        self.log = ScrolledText(body, height=8, wrap="word", state="disabled", font=("Consolas", 10))
-        self.log.grid(row=8, column=0, sticky="nsew")
+        self.results_empty = ttk.Label(self.results, text="No results to display yet.\nAttach Excel files and run a conversion to see results here.", anchor="center", justify="center", style="Muted.TLabel")
+        self.results_empty.place(relx=0.5, rely=0.6, anchor="center")
+        self.log = ScrolledText(log_page, height=8, wrap="word", state="disabled", font=("Consolas", 10), bg="#f7faff", fg="#102547", relief="flat", padx=12, pady=12)
+        self.log.pack(fill="both", expand=True)
         self.log.bind("<Control-a>", self.select_log)
         self.ticket_id.trace_add("write", lambda *args: self.update_mode())
         self.company_id.trace_add('write',lambda *args:self.update_mode())
@@ -240,6 +241,33 @@ class ConverterApp:
         self.initialize_drop_support(drop_initialization_error)
         self.update_mode()
         self.poll_id = root.after(100, self.poll)
+
+    def export_results(self):
+        if not self.results.get_children():
+            self.status.set("Run a conversion before exporting results.")
+            return
+        target = filedialog.asksaveasfilename(parent=self.root, title="Export conversion results", defaultextension=".xlsx", filetypes=[("Excel workbook", "*.xlsx")])
+        if not target:
+            return
+        from openpyxl import Workbook
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Conversion results"
+        sheet.append([self.results.heading(column, "text") for column in self.results["columns"]])
+        for item in self.results.get_children():
+            values = self.results.item(item, "values")
+            sheet.append(list(values))
+            # Paths and source names are literal text, including leading '='.
+            for cell in sheet[sheet.max_row]:
+                cell.data_type = "s"
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = sheet.dimensions
+        try:
+            workbook.save(target)
+        except Exception as exc:
+            messagebox.showerror("Export results", str(exc), parent=self.root)
+        else:
+            self.status.set(f"Results exported to {target}")
 
     def update_mode(self):
         if self.mode.get() in HANDLERS:
@@ -300,7 +328,9 @@ class ConverterApp:
             self.pharma_controls.grid()
             reason=self.pharma_reason()
             self.description.set(reason or 'Ready to route Pharma products by GTIN. Unconfigured destinations will be held for review.')
-            self.run_button.configure(state='disabled' if reason else 'normal')
+            # Let an idle user click Run to see the exact validation failure.
+            # Missing inputs must not leave Pharma behind a silent disabled action.
+            self.run_button.configure(state='disabled' if self.running else 'normal')
             if not self.running: self.pharma_selector.configure(state='readonly')
         else:
             self.pharma_controls.grid_remove()
@@ -666,9 +696,14 @@ class ConverterApp:
             self.update_mode()
 
     def start_run(self):
-        if self.mode.get()=='pharma' and self.pharma_reason():
-            self.status.set(self.pharma_reason())
-            return
+        if self.mode.get()=='pharma':
+            reason = self.pharma_reason()
+            if reason:
+                self.status.set(reason)
+                self.append_log(f'Cannot start Pharma: {reason}')
+                if not self.running:
+                    messagebox.showwarning('Cannot start Pharma', reason, parent=self.root)
+                return
         if self.running or not self.files or not HANDLERS[self.mode.get()].ENABLED:
             return
         if not self.ticket_id.get().strip():
@@ -711,6 +746,7 @@ class ConverterApp:
         self.file_list.configure(state="disabled")
         self.update_mode()
         self.results.delete(*self.results.get_children())
+        self.results_empty.place_forget()
         self.progress.start(15)
         self.status.set("Loading references…")
         self.append_log(f"Ticket ID: {options.ticket_id}. Starting {workflow_name(options)}: {len(files)} selected workbook(s).")
@@ -754,6 +790,7 @@ class ConverterApp:
                 elif kind == "progress":
                     self.status.set(f"Completed {event['completed']} of {event['total']} workbook(s).")
                 elif kind == "result":
+                    self.results_empty.place_forget()
                     r = event["result"]
                     status = "Complete" if r.output else "No GI-ready products" if r.input_count else "No products"
                     if event.get("mode") in {"general", "md_general"} and not r.output:
@@ -768,6 +805,7 @@ class ConverterApp:
                     if r.run_dir and (r.output or r.outputs or r.issue_files or r.audit_path):
                         self.completed_runs.append((item, r))
                 elif kind == "file_error":
+                    self.results_empty.place_forget()
                     self.results.insert("", "end", values=(event["path"].name, self.ticket_id.get(), "Failed", "", "", "", "", "", "", event["message"]))
                     self.append_log(f"ERROR {event['path']}: {event['message']}")
                 elif kind == "fatal":
@@ -812,6 +850,72 @@ class ConverterApp:
         else:
             self.done_button.configure(state='disabled')
             messagebox.showinfo('Task Done', 'Completed files organized in:\n' + '\n'.join(map(str, destinations)), parent=self.root)
+
+    def review_gtk_issues(self):
+        if self.running:
+            return
+        filetypes = [('Excel workbook', '*.xlsx')]
+        gtk = filedialog.askopenfilename(parent=self.root, title='Select the GTK output workbook', filetypes=filetypes)
+        if not gtk:
+            return
+        original = filedialog.askopenfilename(
+            parent=self.root, title='Select ORIGINAL input (for example 35820.xlsx, not GI_Ready)',
+            initialdir=str(self.input_dir), filetypes=EXCEL_FILETYPES)
+        if not original:
+            return
+        output = filedialog.askdirectory(
+            parent=self.root, title='Select folder for separate MyGS1 issue files',
+            initialdir=str(self.options.output_dir))
+        if not output:
+            return
+        ticket = self.ticket_id.get().strip()
+        if not ticket:
+            import re
+            match = re.search(r'_([^_]+)_gtk_output$', Path(gtk).stem, re.I)
+            ticket = match.group(1) if match else simpledialog.askstring(
+                'Ticket ID', 'Enter the Ticket ID for the GTK issue filenames:', parent=self.root)
+        if not ticket:
+            return
+        try:
+            template = self.options.root / 'src' / 'Reference' / 'Upload Mygs1.xlsx'
+            result = create_gtk_issue_files(original, gtk, output, template, ticket_id=ticket,
+                                           sheet_selector=self.choose_sheet, mapping_selector=self.choose_mapping)
+            counts = ', '.join(f'{label}: {count}' for label, count in result.counts.items())
+            paths = '\n'.join(str(path) for path in result.files.values())
+            summary = f'GTK errors: {result.products} affected products, {len(result.files)} separate files. {counts}\n{paths}'
+            self.append_log(summary)
+            self.status.set(summary)
+            messagebox.showinfo('Collect GTK Errors', summary, parent=self.root)
+        except Exception as error:
+            self.append_log(f'GTK error export failed: {error}')
+            messagebox.showerror('Collect GTK Errors', str(error), parent=self.root)
+
+    def review_mygs1_issues(self):
+        if self.running:
+            return
+        filetypes = [('Excel workbook', '*.xlsx')]
+        ready = filedialog.askopenfilename(parent=self.root, title='Select the Ready workbook submitted to MyGS1', filetypes=filetypes)
+        if not ready:
+            return
+        report = filedialog.askopenfilename(parent=self.root, title='Select the issue report returned by MyGS1', filetypes=filetypes)
+        if not report:
+            return
+        output = filedialog.asksaveasfilename(parent=self.root, title='Save MyGS1 review as a new workbook',
+                                             initialdir=str(self.options.output_dir),
+                                             initialfile=Path(ready).stem + '_MyGS1_Review.xlsx',
+                                             defaultextension='.xlsx', filetypes=filetypes)
+        if not output:
+            return
+        try:
+            result = create_review(ready, report, output)
+            summary = (f'MyGS1 review: {result.ready} products in Ready to Upload, {result.matched} affected products in MyGS1 Issue, '
+                       f'{result.errors} error entries, {result.unmatched} unmatched entries.\n{result.path}')
+            self.append_log(summary)
+            self.status.set(summary)
+            messagebox.showinfo('Issue Mygs1 Review', summary, parent=self.root)
+        except Exception as error:
+            self.append_log(f'MyGS1 review failed: {error}')
+            messagebox.showerror('Issue Mygs1 Review', str(error), parent=self.root)
 
     def open_output(self):
         try:

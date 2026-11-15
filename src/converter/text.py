@@ -15,6 +15,25 @@ def trim(value):
     return " ".join(text(value).split())
 
 
+def arabic_text(value):
+    return trim(value).replace('×', '*').replace('x', '*')
+
+
+def sentence_text(value):
+    value = trim(value)
+    return re.sub(r'(^|[.!?]\s+)([^\W\d_])',
+                  lambda match: match[1] + match[2].upper(), value)
+
+
+def clean_descriptions(values, family):
+    values = list(values)
+    for index in (3, 5, 7):
+        values[index] = sentence_text(values[index]) if family == 'general' else trim(values[index])
+    for index in (4, 6, 8):
+        values[index] = arabic_text(values[index])
+    return values
+
+
 def normalize(value):
     return trim(unicodedata.normalize("NFKC", text(value))).casefold()
 
@@ -48,4 +67,12 @@ def clean_gtin(value, number_format='General'):
     if isinstance(value, float) and (not math.isfinite(value) or not value.is_integer() or abs(value)>2**53):
         raise ValueError('GTIN numeric value cannot be read reliably; supply the identifier as text')
     return identifier(value, number_format)
+
+
+def example_gtin(value, number_format='General'):
+    """The designated template example is never a business product."""
+    try:
+        return clean_gtin(value, number_format) == '6221234567891'
+    except ValueError:
+        return False
 

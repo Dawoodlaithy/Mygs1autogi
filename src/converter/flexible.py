@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 from .readers import read_book
 from .config import SOURCE_HEADERS, GI_COLUMNS
-from .mapping import map_row, normalized, data_start, APPROVED
+from .mapping import map_row, normalized, data_start, metadata_row, APPROVED
 from .source import Source, SourceError, Product
-from .text import text, identifier, clean_gtin
+from .text import text, identifier, clean_gtin, example_gtin
 
 
 class SheetChoice(SourceError):
@@ -85,8 +85,6 @@ class FlexibleSource(Source):
                 first = list(sheet[1])
                 if [c.value for c in first[:24]] == GI_COLUMNS:
                     continue
-                if any(c.data_type == 'f' for c in first):
-                    continue
                 role_headers = {normalized(c.value) for c in first}
                 lookup_markers = {'gpc english', 'gpc arabic', 'gpc code',
                                   'unitofmeasure english', 'unitofmeasure arabic',
@@ -96,13 +94,13 @@ class FlexibleSource(Source):
                     continue
                 matches = []
                 for cells in sheet.iter_rows():
-                    if matches and len(matches[-1].columns) >= 3 and cells[0].row > matches[-1].row + 4:
+                    if matches and len(matches[-1].columns) >= 5 and cells[0].row > matches[-1].row + 4:
                         break
                     values = [c.value for c in cells]
                     if not any(isinstance(v,str) and any(c.isalpha() for c in v) for v in values):
                         continue
                     if any('dropdown' in normalized(v).replace(' ','') or normalized(v) in {'brick title', 'unitofmeasure english'} for v in values) and not any(normalized(v) in {'barcode','gtin','ean'} for v in values):
-                        break
+                        continue
                     mapped = headers(values, cells[0].row, header_minimum, header_lead)
                     if (len(mapped.columns) >= 2 and ({1, 3, 5, 13} & mapped.columns.keys())
                             or 1 in mapped.columns
@@ -112,15 +110,7 @@ class FlexibleSource(Source):
                     continue
                 mapped = max(matches, key=lambda m: (len(m.columns), -m.row))
                 start = data_start_row or data_start(sheet, mapped)
-                if data_start_row is None:
-                    while start <= sheet.max_row:
-                        values = [c.value for c in sheet[start]]
-                        marker = normalized(values[0]).rstrip(':?')
-                        if not any(text(v) for v in values) or marker in {'field description','remark','remarks','mandatory','example','examples'}:
-                            start += 1
-                        else:
-                            break
-                rows = self.actual_rows(sheet, start)
+                rows = self.actual_rows(sheet, start, mapped.columns.get(1))
                 if rows or import_mode or allow_empty:
                     candidates[sheet.title] = (mapped, start, rows)
             if any(candidate[2] for candidate in candidates.values()):
@@ -216,6 +206,9 @@ class FlexibleSource(Source):
                             self.gtin_reviews[row] = str(error)
                 if values[1] is None:
                     values[1] = ''
+                if example_gtin(values[1]):
+                    self.warnings.append(f'{self.sheet.title}!{row}: ignored example GTIN 6221234567891.')
+                    continue
                 quantity = text(values[9])
                 if not import_mode and quantity and re.search(r'[^\d\s.,+\-]', quantity):
                     split = re.fullmatch(r'\s*([+\-]?\d+(?:[.,]\d+)?)\s+(.+?)\s*', quantity)
@@ -230,14 +223,17 @@ class FlexibleSource(Source):
             self.close()
             raise
 
-    def actual_rows(self, sheet, start):
+    def actual_rows(self, sheet, start, gtin_column=None):
         rows = []
         cached = self.cached[sheet.title]
         for cells in sheet.iter_rows(min_row=start):
-            marker = normalized(cells[0].value).rstrip(':?')
-            if marker in {'field description', 'field descriptions', 'description', 'remarks', 'remark', 'mandatory', 'mandatory field', 'examples', 'example', 'instructions', 'instruction', 'enter data below', 'technical', 'data type', 'field type', 'template placeholder', 'sample', 'sample data'}:
-                continue
-            if sum(normalized(c.value) in {'yes','no','mandatory','optional'} for c in cells) >= 3:
+            if gtin_column:
+                cell = sheet.cell(cells[0].row, gtin_column)
+                value = cached.cell(cell.row, cell.column).value if cell.data_type == 'f' else cell.value
+                if example_gtin(value, cell.number_format):
+                    self.warnings.append(f'{sheet.title}!{cell.row}: ignored example GTIN 6221234567891.')
+                    continue
+            if metadata_row([c.value for c in cells]):
                 continue
             if any(text(cached.cell(c.row,c.column).value if c.data_type == 'f' else c.value) for c in cells):
                 rows.append(cells[0].row)
