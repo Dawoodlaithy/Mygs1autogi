@@ -1,6 +1,7 @@
 """Explicit Pharma adapter; product examples are not authoritative references."""
 from pathlib import Path
 from functools import lru_cache
+from datetime import datetime
 from .general import template_book
 from ..config import SOURCE_HEADERS
 
@@ -11,6 +12,16 @@ TEMPLATES = ()
 FORMATS = {'upload': 'Pharma Upload Template', 'gi': 'GI Template'}
 EXTRA = ('Drug Registration Number', 'Drug Registration Date', 'Product Type', 'Dosage Form', 'Pack Info English', 'Pack Info Arabic')
 HEADERS = ('Enter Data Below:', 'Barcode', 'Type', 'Trade Name English', 'Trade Name Arabic', *SOURCE_HEADERS[5:], *EXTRA)
+
+
+def format_registration_date(cell):
+    """Store valid date text as an Excel date, displayed day/month/year."""
+    if isinstance(cell.value, str) and cell.value.strip():
+        try:
+            cell.value = datetime.strptime(cell.value.strip(), '%d/%m/%Y')
+        except ValueError:
+            pass  # Keep invalid source evidence in feedback exports.
+    cell.number_format = 'dd/mm/yyyy'
 
 
 def configured_reference(root):

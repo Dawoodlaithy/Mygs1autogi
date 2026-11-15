@@ -40,6 +40,8 @@ def save_rows(path, headers, rows, title='Issues'):
     for r, values in enumerate([headers, *rows],1):
         for c,v in enumerate(values,1):
             write_value(sheet.cell(r,c),v)
+            if r > 1 and headers[c-1] == 'Drug Registration Date':
+                pharma.format_registration_date(sheet.cell(r,c))
     book.save(path); book.close()
 
 
@@ -152,6 +154,9 @@ def convert(path, options, template):
                 for target,row in enumerate(expected,6):
                     for col,value in enumerate(row,1):
                         cell=sheet.cell(target,col);cell._style=copy(styles[col-1]);write_value(cell,value)
+                        if col == 18:
+                            pharma.format_registration_date(cell)
+                            row[col-1] = cell.value
                 for validation in sheet.data_validations.dataValidation:
                     for area in list(validation.sqref.ranges):
                         if area.max_row>=6 and area.max_row<len(ready)+5:

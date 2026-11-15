@@ -3,7 +3,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from .text import identifier, text
+from .text import identifier, text, example_gtin
 from .mapping import detect, data_start, MappingError
 
 
@@ -75,6 +75,9 @@ class Source:
                 continue
             values = [self.value(row, col) for col in self.columns]
             values[1] = identifier(values[1], cells[1].number_format)
+            if example_gtin(values[1]):
+                self.warnings.append(f'{self.sheet.title}!{row}: ignored example GTIN 6221234567891.')
+                continue
             products.append(Product(row, values))
         if unknown_formula_rows:
             self.warnings.append(

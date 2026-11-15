@@ -105,7 +105,7 @@ def map_row(values, row=1, minimum=95, lead=5):
 
 def detect(sheet, required=(), minimum=95, lead=5, strict=True):
     candidates = []
-    for row in sheet.iter_rows(max_row=min(sheet.max_row or 30, 30)):
+    for row in sheet.iter_rows():
         mapped = map_row([c.value for c in row], row[0].row, minimum, lead)
         if len(mapped.columns) >= 5:
             candidates.append(mapped)
@@ -119,16 +119,24 @@ def detect(sheet, required=(), minimum=95, lead=5, strict=True):
     return best
 
 
+def metadata_row(values):
+    marker = normalized(values[0]).rstrip(':?') if values else ''
+    return (marker in {'field description', 'field descriptions', 'description', 'remarks', 'remark',
+                       'mandatory', 'mandatory field', 'examples', 'example', 'instructions', 'instruction',
+                       'enter data below', 'technical', 'data type', 'field type', 'template placeholder',
+                       'sample', 'sample data'}
+            or sum(normalized(v) in {'yes', 'no', 'mandatory', 'optional'} for v in values) >= 3)
+
+
 def data_start(sheet, mapping):
-    end = mapping.row
-    for r in range(mapping.row, min(sheet.max_row, mapping.row + 4) + 1):
-        values = [c.value for c in sheet[r]]
-        matches = map_row(values, r)
-        if len(matches.columns) >= 8:
-            end = max(end, r)
-        if any(normalized(v).rstrip(":") in {"examples", "example"} for v in values[:1]):
-            end = max(end, r)
-        if sum(normalized(v) in {"yes", "no"} for v in values) >= 8:
-            end = max(end, r+1)
-    return end+1
+    # No fixed template offset: the first product may immediately follow the
+    # mandatory instructions, or occur after arbitrarily many metadata rows.
+    start = mapping.row + 1
+    while start <= sheet.max_row:
+        values = [c.value for c in sheet[start]]
+        if not any(v is not None and str(v).strip() for v in values) or metadata_row(values):
+            start += 1
+        else:
+            break
+    return start
 

@@ -1,3 +1,21 @@
+Rows whose cleaned Barcode/GTIN is exactly `6221234567891` are ignored as template examples in every conversion mode. They are excluded from product counts, validation, Ready files and issue files; source row numbers of other products are preserved.
+
+Pharma **Drug Registration Date** exports use Excel date format `dd/mm/yyyy` (for example, `05/11/2026`). Valid day/month/year text is written as an Excel date; blank dates stay blank and invalid date text remains available in issue feedback.
+
+In Pharma mode, **Run conversion** stays clickable while idle. Clicking it validates attachments and Ticket ID and displays any blocking reason in a dialog and the activity log. Run is disabled during active processing.
+
+## Optional MyGS1 feedback review
+
+After submitting an import, upload or update, click **Issue Mygs1 Review**. Select the exact Ready workbook submitted, select the returned MyGS1 issue report, then choose a new output filename. No conversion or Ticket ID is required for this optional step.
+
+The report follows `Reference/Mygs1 Issue sheet.xlsx`: Row number, Error Count, Column Name and Error Type. Header detection accepts reordered columns, headers within the first 100 rows, common English aliases, and differences in spacing, case or punctuation. Row numbers refer directly to Excel rows in the submitted Ready sheet.
+
+The new workbook keeps the submitted sheet and lookups, and creates two sheets using the submitted template: **Ready to Upload** contains products without matched errors; **MyGS1 Issue** contains each affected product once. Its **O: Errors** cell combines unique column names and unique error messages in first-seen order, separated by comma and space: `Column Name: Name, Barcode; Error Type: Unsupported symbols, Invalid`. Template headers, metadata, formatting and dropdowns are preserved. If column O already contains template data, export stops without overwriting it.
+
+**MyGS1 Issues** retains the returned report and **MyGS1 Review** retains detailed feedback with original row numbers and match status, including unmatched references. Matches are calculated before creating the compacted split sheets. Source files and existing outputs remain unchanged. This optional step is independent of normal conversion.
+
+Input product tables may have headers and first products at arbitrary Excel rows, including Pharma. Header detection has no 30-row cap; blank rows and recognized instructions, mandatory indicators and example rows are skipped without assuming a fixed five-row template preamble. A product immediately following mandatory instructions is retained. Intermediate gaps and hidden product rows do not stop reading, and original Excel row numbers remain in diagnostics. Output template row positions remain fixed.
+
 ## Flexible input and completion update (November 2026)
 
 Desktop and batch processing accept `.xlsx`, `.xlsm`, `.xls`, and `.xlsb` inputs through the shared routing pipeline. Openpyxl reads XML workbooks, xlrd reads legacy XLS including cell number formats, and python-calamine reads binary XLSB. Text identifiers retain leading zeros; no reader can recover digits already lost when Excel stored an identifier as a number. Inputs are read without executing macros and outputs remain `.xlsx`.
@@ -463,6 +481,32 @@ Verified flexible-input run (2026-09-27): `Input/29418.xlsx`, its sole worksheet
 Blank variants are allowed. Names skip blank components and preserve repeated brand words and embedded SKU-like suffixes. Unit translations use reference wording; missing translations leave Arabic net content blank with a warning, not an invented translation or new issue.
 
 GPC matching still loads distinct authoritative BrickCode/BrickTitle pairs once per run, normalizes comparison keys, tries unique exact matches, and then uses full-string RapidFuzz ratio with configurable minimum 90 and a 5-point lead over the next distinct BrickCode. Ties/conflicts and meaningful number or powered/non-powered differences are unresolved. Repeated GPC names are cached. Accepted codes are BrickCodes only.
+
+## GTK issue export
+
+Language issue files use short field-specific labels: `Eng Charc in Brnd Arab`,
+`Eng Charc in Func Arab`, and `Eng Charc in Vrnt Arab`. Full field names and
+detected English text remain in the Issues column and audit. An English word in
+the Arabic brand does not also generate a redundant Brand Language Review file;
+independent problems in the English brand still require review. Generated GI
+Arabic names do not create another issue for an already flagged source component.
+
+Open **Issue GTK → 2. Collect GTK Errors**, select the GTK output and the original
+input workbook, then choose an output folder. Each issue gets a separate Excel
+file using the MyGS1 product template, named **Issue_MyGS1_Count_Ticket.xlsx**,
+for example **Inactive_MyGS1_4_115174.xlsx**. Each file has one product worksheet
+named for its issue and retains the supporting lookup sheets. Combined issues
+remain in column Q. Products with multiple issues appear once in each applicable file.
+Product details come from the original input; mapping and worksheet
+selection can be confirmed when needed.
+
+The export includes **Invalid check digit**, **Inactive**, **No license** (explicit
+unsupported-number errors or missing licence details), and other validation
+messages. Unassigned-only products are excluded. GTINs match across 13/14-digit
+representations; each affected GTIN appears once per applicable issue file. Missing or duplicate source
+matches stop export with an explanation. Proposed check-digit corrections are
+never substituted for the original GTIN. Source files and existing exports are
+preserved. The first menu option retains the existing MyGS1 issue review.
 
 ## Tests and sample results
 

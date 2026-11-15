@@ -27,8 +27,8 @@ from .modes import general, md_general, import_mode, pharma
 from .paths import create_run_folder, filename_component, require_ticket
 from .references import WORKFLOWS
 from .source import Product
-from .text import clean_gtin, normalize, text
-from .language import correct, english_fields, LANGUAGE_ISSUE
+from .text import clean_gtin, normalize, text, trim, arabic_text, clean_descriptions
+from .language import correct, english_fields, english_issues, script
 
 DESTINATIONS = ('MyGS1', 'GI', 'Import')
 HELP = '622 GTINs → MyGS1; other GTINs → GI; blank GTINs with product data → MyGS1 Import.'
@@ -206,11 +206,22 @@ def add_diagnostics(book, source, products, dest, issues, audit):
         for c,value in enumerate(values,1): write_value(sheet.cell(r,c),value)
 
 
-def export_upload(path, config, source, products, records, dest, issues, audit):
+def export_upload(path, config, source, products, records, dest, issues, audit, *, feedback=False):
     layout=config.layout;book=general.template_book(config.path)
     expected=[]
     try:
         sheet=book[layout.sheet]
+        book.active=book.sheetnames.index(layout.sheet)
+        width=layout.width
+        if feedback:
+            issue_column=width+1
+            # Some upload templates already reserve Q for Issues.
+            if text(sheet.cell(layout.header,width).value).casefold() == 'issues':
+                issue_column=width
+            width=max(width,issue_column)
+            for row,label in enumerate(('Issues','Business-facing issue details',"Combined issues separated by ';'",'No','Example issue summary'),layout.header):
+                write_value(sheet.cell(row,issue_column),label)
+            sheet.column_dimensions[get_column_letter(issue_column)].width=65
         styles={c:copy(sheet.cell(layout.start,c)._style) for c in range(1,layout.width+1)}
         for row in sheet.iter_rows(min_row=layout.start):
             for cell in row: cell.value=None;cell.comment=None;cell.hyperlink=None
@@ -218,13 +229,17 @@ def export_upload(path, config, source, products, records, dest, issues, audit):
             for field,col in layout.columns.items():
                 cell=sheet.cell(target,col);cell._style=copy(styles[col]);write_value(cell,records[p.row][field])
                 if field==1:cell.number_format='@'
-            expected.append([sheet.cell(target,c).value for c in range(1,layout.width+1)])
+                if field==17 and sheet.cell(layout.header,col).value == 'Drug Registration Date':
+                    pharma.format_registration_date(cell)
+            if feedback:
+                write_value(sheet.cell(target,issue_column),'; '.join(issues[p.row]))
+            expected.append([sheet.cell(target,c).value for c in range(1,width+1)])
         for validation in sheet.data_validations.dataValidation:
             for area in list(validation.sqref.ranges):
                 if area.max_row>=layout.start and area.max_row<len(products)+layout.start-1:
                     validation.sqref.remove(area);extended=CellRange(str(area));extended.max_row=len(products)+layout.start-1;validation.add(str(extended))
         add_diagnostics(book,source,products,dest,issues,audit)
-        save_routed(book, path, layout.sheet, layout.start, expected, layout.width)
+        save_routed(book, path, layout.sheet, layout.start, expected, width)
     finally: book.close()
 
 
@@ -293,6 +308,9 @@ def export_source_issue(path, source, products, dest, issues, audit):
                 original_col=col if reuse else col-1
                 if original_col>=1:copy_style(source.sheet.cell(p.row,original_col),cell)
                 write_value(cell,value)
+                if headers[col-1] == 'Drug Registration Date':
+                    pharma.format_registration_date(cell)
+                    row[col-1] = cell.value
         for key,dimension in source.sheet.column_dimensions.items():
             shifted=get_column_letter(column_index_from_string(key)+(0 if reuse else 1))
             sheet.column_dimensions[shifted]=copy_dimension(dimension,sheet,shifted)
@@ -357,10 +375,16 @@ def process_source(path, options, product_family, source, profile, before, confi
     for p in source.products:
         dest=routes[p.row];config=configs.get(dest)
         p.values, brand_review = correct(p.values)
+        p.values = clean_descriptions(p.values,product_family)
         found=list(source_issues(p.values[0],effective_exception));messages=[]
-        if brand_review:found.append('Brand Language Review')
         affected=english_fields(p.values,SOURCE_HEADERS)
-        if affected:found.append(LANGUAGE_ISSUE);messages.append('English letters: '+', '.join(affected))
+        # An English word in the Arabic brand has its own precise issue. Keep
+        # brand review only when a separate English-brand/script problem remains.
+        if brand_review and (script(p.values[3]) in ('ar','mixed') or 'Brand Name Arabic' not in affected):
+            found.append('Brand Language Review')
+        source_components=any(field in affected for field in ('Brand Name Arabic','Functional Name Arabic','Variant Arabic'))
+        language=english_issues(p.values,SOURCE_HEADERS)
+        found.extend(language);messages.extend(language.values())
         if dest=='Review':found.append('Routing Review');messages.append(source.gtin_reviews[p.row])
         if config and config.error:found.append('Configuration Review');messages.append(config.error)
         refs=config.references if config and not config.error else fallback
@@ -382,9 +406,9 @@ def process_source(path, options, product_family, source, profile, before, confi
         if p.row in source.quantity_reviews:found.append('Mapping Review');messages.append(str(source.quantity_reviews[p.row]))
         extra=list(extras.get(p.row,[]))
         if product_family=='pharma':
-            extra=[v.replace('\u00d7','*') if isinstance(v,str) and 'Arabic' in field else v for v,field in zip(extra,pharma.EXTRA)]
-            affected=english_fields(extra,pharma.EXTRA)
-            if affected:found.append(LANGUAGE_ISSUE);messages.append('English letters: '+', '.join(affected))
+            extra=[(arabic_text(v) if 'Arabic' in field else trim(v)) if isinstance(v,str) and field.startswith('Pack Info') else v for v,field in zip(extra,pharma.EXTRA)]
+            language=english_issues(extra,pharma.EXTRA)
+            found.extend(language);messages.extend(language.values())
         row=values+extra;records[p.row]=row
         if config and not config.error:
             if product_family=='pharma':
@@ -407,8 +431,11 @@ def process_source(path, options, product_family, source, profile, before, confi
             generated[p.row]=assemble(values,company or '',gpc.code if gpc and gpc.code else '',options.processing_date or date.today(),units,warnings,
                                       'pharma' if product_family=='pharma' else 'md' if product_family=='md' else 'gsync',True)
         if p.row in generated:
-            affected=english_fields(generated[p.row],GI_COLUMNS)
-            if affected:found.append(LANGUAGE_ISSUE);messages.append('Generated English letters: '+', '.join(affected))
+            # The composed Arabic name repeats its brand/function/variant; do
+            # not export an additional issue file for the same source defect.
+            language=english_issues(generated[p.row],GI_COLUMNS,
+                                    ignore=('arabic_name',) if source_components else ())
+            found.extend(language);messages.extend('Generated: '+message for message in language.values())
         issues[p.row]=list(dict.fromkeys(found));details[p.row]=messages
     if not effective_exception:
         duplicates=description_duplicates(resolved)
@@ -429,12 +456,27 @@ def process_source(path, options, product_family, source, profile, before, confi
         if dest=='GI':export_gi(target,configs[dest],source,products,generated,dest,diagnostics,audit)
         else:export_upload(target,configs[dest],source,products,records,dest,diagnostics,audit)
         outputs[dest]=target;exports[dest]=[p.row for p in products]
+    # Feedback always uses the family's editable upload template, including GI
+    # failures, rather than a bare source-data workbook.
+    issue_config=None
+    if rejected and paths['MyGS1'] and Path(paths['MyGS1']).is_file():
+        issue_book=general.template_book(paths['MyGS1'])
+        try:
+            issue_config=Configuration(Path(paths['MyGS1']),inspect_layout(issue_book,paths['MyGS1'],product_family,'MyGS1'))
+        finally:issue_book.close()
     for dest in (*DESTINATIONS,'Review'):
         selected=[p for p in rejected if routes[p.row]==dest]
         for issue in sorted({i for p in selected for i in issues[p.row]}):
             affected=[p for p in selected if issue in issues[p.row]]
             target=run/f'{filename_component(issue)}_{dest}_{len(affected)}_{ticket}.xlsx'
-            export_source_issue(target,source,affected,dest,issues,audit)
+            if issue_config:
+                returned={p.row:clean_descriptions(p.values,product_family)+list(extras.get(p.row,[])) for p in affected}
+                if product_family=='pharma':
+                    for row in returned.values():
+                        row[20]=trim(row[20]);row[21]=arabic_text(row[21])
+                export_upload(target,issue_config,source,affected,returned,dest,diagnostics,audit,feedback=True)
+            else:
+                export_source_issue(target,source,affected,dest,issues,audit)
             issue_files[f'{issue}_{dest}']=target
     after=hashlib.sha256(path.read_bytes()).hexdigest()
     if before!=after:raise ValueError('Source workbook changed during routing.')
