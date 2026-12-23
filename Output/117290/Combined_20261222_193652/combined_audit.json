@@ -1,0 +1,480 @@
+{
+  "workflow": "md",
+  "combined": true,
+  "sources": [
+    {
+      "workflow": "md",
+      "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of Copy of New Medical with Samples.xlsx",
+      "selected_sheet": "Barcodes",
+      "header_row": 1,
+      "first_product_row": 6,
+      "field_mapping": {
+        "Barcode": {
+          "column": 2,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 3,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 4,
+          "source_header": "Brand Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 5,
+          "source_header": "Brand Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 6,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 7,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 8,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 9,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 10,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 11,
+          "source_header": "Unit Of Measures",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Target Market": {
+          "column": 12,
+          "source_header": "Target Market",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "GPC": {
+          "column": 13,
+          "source_header": "GPC",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 14,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 15,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": 16,
+          "source_header": "Product Status",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "# Issues Margin": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "981d6519b46836c1eaf64ed6a44e3de51abb0ff9c8e8823e3fe341ea3c754bb6",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\MD General Sheet.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import MD.xlsx"
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of Copy of New Medical with Samples.xlsx",
+          "Barcodes",
+          6
+        ],
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of Copy of New Medical with Samples.xlsx",
+          "Barcodes",
+          7
+        ]
+      ],
+      "destinations": {
+        "6": "GI",
+        "7": "GI"
+      },
+      "ready_source_rows": {
+        "GI": [
+          6,
+          7
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "6": [],
+        "7": []
+      },
+      "details": {
+        "6": [],
+        "7": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Unit Of Measures",
+          "source_value": " Piece",
+          "original": " Piece",
+          "english": "Piece",
+          "arabic": "قطعه",
+          "code": "H87",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Piece",
+              "code": "H87",
+              "score": 100.0
+            },
+            {
+              "english": "Peck",
+              "code": "G23",
+              "score": 66.67
+            },
+            {
+              "english": "Picolitre",
+              "code": "Q33",
+              "score": 57.14
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "GPC",
+          "source_value": "Medical Devices",
+          "original": "Medical Devices",
+          "english": "Medical Devices",
+          "arabic": "",
+          "code": "10005844",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 9.677419354838719,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Medical Devices",
+              "code": "10005844",
+              "score": 100.0
+            },
+            {
+              "english": "Medical Services",
+              "code": "10007601",
+              "score": 90.32
+            },
+            {
+              "english": "Veterinary Medical Devices",
+              "code": "10006412",
+              "score": 73.17
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Target Market",
+          "source_value": "Whole world ",
+          "original": "Whole world",
+          "english": "Whole World",
+          "arabic": "في جميع أنحاء العالم",
+          "code": "WW",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 54.54545454545454,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Whole World",
+              "code": "WW",
+              "score": 100.0
+            },
+            {
+              "english": "Netherlands",
+              "code": "NL",
+              "score": 45.45
+            },
+            {
+              "english": "Switzerland",
+              "code": "CH",
+              "score": 45.45
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Unit Of Measures",
+          "source_value": " Piece",
+          "original": " Piece",
+          "english": "Piece",
+          "arabic": "قطعه",
+          "code": "H87",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Piece",
+              "code": "H87",
+              "score": 100.0
+            },
+            {
+              "english": "Peck",
+              "code": "G23",
+              "score": 66.67
+            },
+            {
+              "english": "Picolitre",
+              "code": "Q33",
+              "score": 57.14
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "GPC",
+          "source_value": "Medical Devices",
+          "original": "Medical Devices",
+          "english": "Medical Devices",
+          "arabic": "",
+          "code": "10005844",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 9.677419354838719,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Medical Devices",
+              "code": "10005844",
+              "score": 100.0
+            },
+            {
+              "english": "Medical Services",
+              "code": "10007601",
+              "score": 90.32
+            },
+            {
+              "english": "Veterinary Medical Devices",
+              "code": "10006412",
+              "score": 73.17
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Target Market",
+          "source_value": "Whole world ",
+          "original": "Whole world",
+          "english": "Whole World",
+          "arabic": "في جميع أنحاء العالم",
+          "code": "WW",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 54.54545454545454,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Whole World",
+              "code": "WW",
+              "score": 100.0
+            },
+            {
+              "english": "Netherlands",
+              "code": "NL",
+              "score": 45.45
+            },
+            {
+              "english": "Switzerland",
+              "code": "CH",
+              "score": 45.45
+            }
+          ],
+          "destination": "GI"
+        }
+      ],
+      "original_source_values": {
+        "6": [
+          null,
+          10846835008531,
+          "GTIN",
+          "Thermocouple Electrophysiology Catheter",
+          null,
+          "Navistar DS Deflectable Tip",
+          null,
+          "34A15M",
+          null,
+          1,
+          " Piece",
+          "Whole world ",
+          "Medical Devices",
+          null,
+          null,
+          null
+        ],
+        "7": [
+          null,
+          10846835026566,
+          "GTIN",
+          "NUVISION ICE CATHETER ,10F",
+          null,
+          "NUVISION ICE CATHETER ,10F",
+          null,
+          "FG12080",
+          null,
+          1,
+          " Piece",
+          "Whole world ",
+          "Medical Devices",
+          null,
+          null,
+          null
+        ]
+      },
+      "company_id": "31322",
+      "source_product_count": 2,
+      "candidate_counts": {
+        "MyGS1": 0,
+        "GI": 2,
+        "Import": 0
+      },
+      "ready_counts": {
+        "MyGS1": 0,
+        "GI": 2,
+        "Import": 0
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Output\\117290\\Combined_20261222_193652\\GI_Ready_2_117290.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {}
+    }
+  ],
+  "failed_sources": [
+    {
+      "path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+      "message": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\AhmedEl-Laithy\\\\Downloads\\\\products From Cst.xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\GTain Sono Stim (1).xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\GTain Sono Stim (1).xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Products without barcode (294).xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\Copy of Products without barcode (294).xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-update teleflex final (1).xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\Products-update teleflex final (1).xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Import Product Global GS1 Code ETA 21122026 (1).xls",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\Import Product Global GS1 Code ETA 21122026 (1).xls'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Target for Medical Devices Codes 27-10-2026 (1).xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\Target for Medical Devices Codes 27-10-2026 (1).xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\تكويد جتن كود التراسونك سكيلر .xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\تكويد جتن كود التراسونك سكيلر .xlsx'"
+    },
+    {
+      "path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of New Medical with REG (1).xlsx",
+      "message": "[Errno 2] No such file or directory: 'D:\\\\pythonwork\\\\MyGS1 Auto\\\\Mygs1autogi\\\\Input\\\\Copy of Copy of Copy of Copy of New Medical with REG (1).xlsx'"
+    }
+  ],
+  "input_paths": [
+    "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\GTain Sono Stim (1).xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Products without barcode (294).xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-update teleflex final (1).xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Import Product Global GS1 Code ETA 21122026 (1).xls",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Target for Medical Devices Codes 27-10-2026 (1).xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\تكويد جتن كود التراسونك سكيلر .xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of New Medical with REG (1).xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of Copy of Copy of Copy of Copy of New Medical with Samples.xlsx"
+  ],
+  "cross_file_duplicate_gtins": [],
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 2,
+    "Import": 0
+  },
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Output\\117290\\Combined_20261222_193652\\GI_Ready_2_117290.xlsx"
+  }
+}

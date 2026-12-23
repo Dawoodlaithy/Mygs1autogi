@@ -1,0 +1,17 @@
+# Application-wide reference mapping plan
+
+This supersedes the earlier Gsync-only plan.
+
+Import extension: implemented for Import General and Import MD with their own explicitly configured `Import General.xlsx` and `Import MD.xlsx` references. The shared reference service runs before the inherited upload description validators; GTIN validation is disabled only for Import. Each adapter writes the inspected fourteen-column Barcodes layout, GPC titles in L, products from row 6, and issue details in O. Import General inherits General required fields/Exception, while Import MD inherits MD General optional Arabic and prohibits Exception. Source barcodes are audit-only. See [Import verification](tests/artifacts/import/REPORT.md) for template details and regression results. Existing workflow policies below remain unchanged.
+
+Status: implemented and verified. Full regression suite: 161 passed, 2 skipped; final focused suite: 40 passed. See [the verification report](tests/artifacts/shared-reference-mapping/REPORT.md) for real-source counts and the MD reference limitation.
+
+1. **Shared service:** `converter/dropdowns.py` owns bilingual normalization, approved aliases, distinct-entry confidence margins, safeguards, suggestions and provenance. It has no GUI or mode-specific required-field rules.
+2. **Explicit reference selection:** General uses Upload Mygs1; MD General uses its MD upload template. GI modes use their selected GI reference. MD Gsync's configured lookup-only fallback is Gysnc Sheet.xlsx when its optional output reference is absent; this is logged and audited. GI-only supplementary Arabic GPC labels are joined by verified code from Upload Mygs1, not used as replacement canonical lookup values. No fuzzy filename selection.
+3. **Workflow adapters:** uploads resolve to canonical English units/countries and the GPC representation indicated by the template validation range. GI workflows assemble their existing 24 columns with mapped units and paired Arabic wording, preserve Gsync/MD casing and name rules, and use authoritative BrickCodes.
+4. **Validation boundaries:** General keeps six mandatory fields and its duplicate Exception. MD General keeps four mandatory fields, optional Arabic, and rejects Exception. GI modes preserve optional-field/source-issue rules. All duplicate comparisons use canonical output values; all unresolved nonblank mappings remain errors regardless of Exception.
+5. **Traceability:** keep original records separately. Upload issue files use their selected upload template; GI issue files retain their existing source/template layouts. Mapping Review covers unit/country failures; GPC Review alone covers GPC failures. Preserve run-folder isolation, tickets, source identity and unique-row reconciliation. Reopen and verify saved values and diagnostics.
+6. **Verification:** parameterized tests across all four modes cover Arabic, Pc/Pcs/Pece, code/title templates, ambiguity, optional fields, normalized duplicates, Exception, identifiers, original-value issue exports, source hashes and sequential reference isolation. Run existing regressions and document any unavailable reference/display checks.
+7. **Pharma preparation:** reuse the same service only after an explicit reference policy, output template and conversion/validation adapter are configured. Pharma remains disabled; no placeholder mapping makes it available.
+
+No new third-party dependency is required. All starting reference thresholds are 90 with a five-point margin; header thresholds remain separate.

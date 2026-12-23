@@ -1,0 +1,172 @@
+--- a/src/converter/export.py
++++ b/src/converter/export.py
+@@ -89,6 +89,16 @@
+     target.number_format = source.number_format
+ 
+ 
++def copy_dimension(source, sheet, index):
++    """Re-register dimension styles in the destination workbook as well."""
++    target = copy(source)
++    target.parent = sheet
++    target.index = index
++    target._style = None
++    copy_style(source, target)
++    return target
++
++
+ def sheet_name(issue, used):
+     base = re.sub(r"[\x00-\x1f\\/*?:\[\]]", "_", issue).strip("'").strip() or "Issue"
+     base = base[:31].rstrip("'") or "Issue"
+@@ -117,8 +127,8 @@
+         original = styles.get(header_key(name))
+         if original is not None:
+             copy_style(original, cell)
+-            sheet.column_dimensions[cell.column_letter] = copy(
+-                original.parent.column_dimensions[original.column_letter])
++            sheet.column_dimensions[cell.column_letter] = copy_dimension(
++                original.parent.column_dimensions[original.column_letter], sheet, cell.column_letter)
+             sheet.column_dimensions[cell.column_letter].index = cell.column_letter
+             sheet.row_dimensions[1].height = original.parent.row_dimensions[original.row].height
+         else:
+@@ -145,7 +155,7 @@
+             break
+     for out_col, source_col in enumerate(columns, 1):
+         letter, original_letter = get_column_letter(out_col), get_column_letter(source_col)
+-        sheet.column_dimensions[letter] = copy(layout.column_dimensions[original_letter])
++        sheet.column_dimensions[letter] = copy_dimension(layout.column_dimensions[original_letter], sheet, letter)
+         sheet.column_dimensions[letter].index = letter
+         for row in range(1, source.start):
+             original = layout.cell(row, source_col)
+@@ -160,7 +170,7 @@
+                 source.warnings.append(f"Template header formula cache unavailable at {original.coordinate}; exported blank.")
+             write_value(target, value)
+     for row in range(1, source.start):
+-        sheet.row_dimensions[row] = copy(layout.row_dimensions[row])
++        sheet.row_dimensions[row] = copy_dimension(layout.row_dimensions[row], sheet, row)
+     if columns == list(range(1, 17)):
+         for merged in layout.merged_cells.ranges:
+             if merged.max_row < source.start and merged.max_col <= 16:
+@@ -273,7 +283,7 @@
+     sheet.title = sheet_name(issue, set())
+     for col in range(1, source.width+1):
+         letter = get_column_letter(col)
+-        sheet.column_dimensions[letter] = copy(source.sheet.column_dimensions[letter])
++        sheet.column_dimensions[letter] = copy_dimension(source.sheet.column_dimensions[letter], sheet, letter)
+         for row in range(1, source.start):
+             cell = source.sheet.cell(row,col)
+             target = sheet.cell(row,col)
+@@ -283,7 +293,7 @@
+         if merged.max_row < source.start:
+             sheet.merge_cells(str(merged))
+     for row in range(1,source.start):
+-        sheet.row_dimensions[row] = copy(source.sheet.row_dimensions[row])
++        sheet.row_dimensions[row] = copy_dimension(source.sheet.row_dimensions[row], sheet, row)
+     labels = ['Source Worksheet', 'Source Row', 'Detected Issues', 'Source File', 'Ticket ID', 'Review Details', 'Reference Mapping Diagnostics']
+     for col,label in enumerate(labels,source.width+1):
+         write_value(sheet.cell(source.header_row,col),label)
+--- a/src/converter/routing.py
++++ b/src/converter/routing.py
+@@ -7,6 +7,9 @@
+ import json
+ from pathlib import Path
+ import re
++import os
++import tempfile
++import traceback
+ 
+ from openpyxl import Workbook, load_workbook
+ from openpyxl.worksheet.cell_range import CellRange
+@@ -14,7 +17,7 @@
+ from .config import GI_COLUMNS, ProjectPaths, SOURCE_HEADERS
+ from .conversion import Result, assemble
+ from .dropdowns import References, upload_gpc_representation
+-from .export import gi_sheet, write_value
++from .export import gi_sheet, write_value, copy_style, copy_dimension
+ from .flexible import FlexibleSource
+ from .gpc import GPCMatcher
+ from .issues import GTIN, ENGLISH, ARABIC, name_key, source_issues
+@@ -219,9 +222,22 @@
+                 if area.max_row>=layout.start and area.max_row<len(products)+layout.start-1:
+                     validation.sqref.remove(area);extended=CellRange(str(area));extended.max_row=len(products)+layout.start-1;validation.add(str(extended))
+         add_diagnostics(book,source,products,dest,issues,audit)
+-        book.save(path)
++        save_routed(book, path, layout.sheet, layout.start, expected, layout.width)
+     finally: book.close()
+-    verify_output(path,layout.sheet,layout.start,expected,layout.width)
++
++
++def save_routed(book, path, title, start, expected, width):
++    """Publish only a completely saved and reopened workbook, on the same drive."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    handle, temporary = tempfile.mkstemp(prefix='.export-', suffix='.xlsx', dir=path.parent)
++    os.close(handle)
++    try:
++        book.save(temporary)
++        verify_output(temporary, title, start, expected, width)
++        os.replace(temporary, path)
++    finally:
++        Path(temporary).unlink(missing_ok=True)
+ 
+ 
+ def verify_output(path, title, start, expected, width):
+@@ -247,28 +263,35 @@
+         for r,values in enumerate(expected,2):
+             for c,value in enumerate(values,1):
+                 cell=sheet.cell(r,c);write_value(cell,value);cell.number_format='dd/mm/yyyy' if c==16 else '@'
+-        add_diagnostics(book,source,products,dest,issues,audit);book.save(path)
++        add_diagnostics(book,source,products,dest,issues,audit)
++        save_routed(book, path, 'GI_template', 2, expected, 24)
+     finally:
+         book.close()
+         if reference:reference.close()
+-    verify_output(path,'GI_template',2,expected,24)
+ 
+ 
+ def export_source_issue(path, source, products, dest, issues, audit):
+     """GI issues retain the actual source headers, metadata, column order and values."""
+     book=Workbook();sheet=book.active;sheet.title='Source Issues'
+-    for row in range(1,source.start):
+-        for col in range(1,source.width+1):
+-            original=source.sheet.cell(row,col);cell=sheet.cell(row,col);cell._style=copy(original._style)
+-            write_value(cell,original.value if original.data_type!='f' else source.values_sheet.cell(row,col).value)
+-    expected=[]
+-    for target,p in enumerate(products,source.start):
+-        row=source.raw_rows[p.row];expected.append(row)
+-        for col,value in enumerate(row,1):
+-            cell=sheet.cell(target,col);cell._style=copy(source.sheet.cell(p.row,col)._style);write_value(cell,value)
+-    for key,value in source.sheet.column_dimensions.items():sheet.column_dimensions[key]=copy(value)
+-    add_diagnostics(book,source,products,dest,issues,audit);book.save(path);book.close()
+-    verify_output(path,'Source Issues',source.start,expected,source.width)
++    try:
++        for row in range(1,source.start):
++            for col in range(1,source.width+1):
++                original=source.sheet.cell(row,col);cell=sheet.cell(row,col)
++                copy_style(original,cell)
++                write_value(cell,original.value if original.data_type!='f' else source.values_sheet.cell(row,col).value)
++        expected=[]
++        for target,p in enumerate(products,source.start):
++            row=source.raw_rows[p.row];expected.append(row)
++            for col,value in enumerate(row,1):
++                cell=sheet.cell(target,col)
++                copy_style(source.sheet.cell(p.row,col),cell)
++                write_value(cell,value)
++        for key,value in source.sheet.column_dimensions.items():
++            sheet.column_dimensions[key]=copy_dimension(value,sheet,key)
++        add_diagnostics(book,source,products,dest,issues,audit)
++        save_routed(book,path,'Source Issues',source.start,expected,source.width)
++    finally:
++        book.close()
+ 
+ 
+ def convert_file(path, options, configuration_cache=None):
+@@ -469,6 +492,8 @@
+             # destinations succeeded. Ordinary validation-only issue exports are successful runs.
+             if result.configuration_count:failures+=1
+         except Exception as error:
+-            failures+=1;emit(dict(kind='file_error',path=path,message=str(error)))
++            failures+=1
++            emit(dict(kind='log',message=traceback.format_exc()))
++            emit(dict(kind='file_error',path=path,message=str(error)))
+         emit(dict(kind='progress',completed=index,total=len(files)))
+     return failures
