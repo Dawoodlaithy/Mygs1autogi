@@ -17,7 +17,7 @@ from .flexible import FlexibleSource
 from .modes.general import template_book
 from .paths import filename_component, require_ticket
 from .source import SourceError
-from .text import clean_gtin, text
+from .text import clean_gtin, text, normalize
 
 
 def issue_sheet_name(issue, count, used):
@@ -65,6 +65,20 @@ def _messages(value):
     return [('', str(value))]
 
 
+_TEMPLATE_GTIN_LABELS = {
+    normalize(value) for value in (
+        'Barcode', 'GTIN', 'Yes', 'No',
+        '\u0631\u0642\u0645 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u0627\u0644\u062e\u0627\u0635 \u0628\u0627\u0644\u0645\u0646\u062a\u062c / \u0627\u0644\u0635\u0646\u0641',
+        '\u0644\u0627\u0628\u062f \u0623\u0646 \u064a\u0643\u0648\u0646 \u0623\u0631\u0642\u0627\u0645 \u0641\u0642\u0637',
+    )
+}
+
+
+def template_gtin_entry(value):
+    """Ignore only known template labels and the designated example GTIN."""
+    return normalize(value) in _TEMPLATE_GTIN_LABELS or text(value).lstrip('0') == '6221234567891'
+
+
 def collect_errors(path):
     required = {
         'gtk_check_digit': {'original_gtin', 'status'},
@@ -82,7 +96,9 @@ def collect_errors(path):
             headers = next(rows, ())
             if not columns.issubset(headers):
                 raise ValueError(f'GTK worksheet {name} is missing required columns: {sorted(columns - set(headers))}')
-            tables[name] = [dict(zip(headers, row)) for row in rows if any(v is not None for v in row)]
+            key_column = headers.index('original_gtin' if name == 'gtk_check_digit' else 'requested_gtin')
+            tables[name] = [dict(zip(headers, row)) for row in rows
+                            if any(v is not None for v in row) and not template_gtin_entry(row[key_column])]
         errors, requested, licensed = {}, set(), set()
 
         def add(value, label):

@@ -1,7 +1,8 @@
 """Explicit Pharma adapter; product examples are not authoritative references."""
 from pathlib import Path
 from functools import lru_cache
-from datetime import datetime
+from datetime import datetime, date
+import re
 from .general import template_book
 from ..config import SOURCE_HEADERS
 
@@ -14,20 +15,68 @@ EXTRA = ('Drug Registration Number', 'Drug Registration Date', 'Product Type', '
 HEADERS = ('Enter Data Below:', 'Barcode', 'Type', 'Trade Name English', 'Trade Name Arabic', *SOURCE_HEADERS[5:], *EXTRA)
 
 
+def parse_registration_date(value):
+    """Read day-first dates, ISO dates and English month names without guessing."""
+    if value is None or isinstance(value, str) and not value.strip():
+        return None
+    if isinstance(value, datetime):
+        return datetime(value.year, value.month, value.day)
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day)
+    if not isinstance(value, str):
+        raise ValueError('Invalid Drug Registration Date')
+    value = value.strip()
+    numeric = re.fullmatch(r'([0-9]{1,4})[^0-9]+([0-9]{1,2})[^0-9]+([0-9]{1,4})', value)
+    if numeric:
+        first, month, last = numeric.groups()
+        if len(first) == 4 and len(last) <= 2:
+            year, day = first, last
+        elif len(last) == 4 and len(first) <= 2:
+            day, year = first, last
+        else:
+            raise ValueError('Invalid Drug Registration Date')
+        return datetime(int(year), int(month), int(day))
+    named = re.fullmatch(r'([0-9]{1,2})[\s./\-]+([A-Za-z]+)[\s./\-]+([0-9]{4})', value)
+    if named:
+        months = ('january', 'february', 'march', 'april', 'may', 'june',
+                  'july', 'august', 'september', 'october', 'november', 'december')
+        month_name = named[2].casefold()
+        for month, name in enumerate(months, 1):
+            if month_name in (name, name[:3]):
+                return datetime(int(named[3]), month, int(named[1]))
+    raise ValueError('Invalid Drug Registration Date')
+
+
+def normalize_registration_date(value):
+    try:
+        return parse_registration_date(value)
+    except ValueError:
+        return value  # Retain invalid evidence for correction in the issue file.
+
+
+def registration_date_error(value, today=None):
+    try:
+        parsed = parse_registration_date(value)
+    except ValueError:
+        return 'Invalid Drug Registration Date'
+    if parsed is not None and parsed.date() > (today or date.today()):
+        return 'Drug Registration Date exceeds today'
+    return None
+
+
 def format_registration_date(cell):
-    """Store valid date text as an Excel date, displayed day/month/year."""
-    if isinstance(cell.value, str) and cell.value.strip():
-        try:
-            cell.value = datetime.strptime(cell.value.strip(), '%d/%m/%Y')
-        except ValueError:
-            pass  # Keep invalid source evidence in feedback exports.
+    """Store real Excel dates and display UK day/month/year formatting."""
+    cell.value = normalize_registration_date(cell.value)
     cell.number_format = 'dd/mm/yyyy'
 
 
 def configured_reference(root):
     """Only a deliberately named reference is automatically used; never a product example."""
     path = Path(root) / 'src' / 'Reference' / 'Pharma Upload Template.xlsx'
-    return path if path.is_file() else None
+    if path.is_file():
+        return path
+    barcode_template = path.with_name('Products-with-Barcode-Pharma.xlsx')
+    return barcode_template if barcode_template.is_file() else None
 
 
 def inspect_template(path):

@@ -10,7 +10,7 @@ LABEL = "MD General"
 DESCRIPTION = "MD General — Validate and export using the MD upload template."
 TEMPLATES = ("MD General Sheet.xlsx",)
 REQUIRED = (3, 5, 9, 10)
-EXCEPTION_HELP = "MD General allows blank Arabic fields. Duplicate product data and GTINs are not allowed."
+EXCEPTION_HELP = "MD General allows blank Arabic fields. Identical GTIN copies appear in the informational workbook."
 EXCEPTION_ERROR = "MD General does not support --exception: duplicate product data and GTINs must always be rejected."
 AmbiguousSheetError = general.AmbiguousSheetError
 # Semantic field names -> one-based columns in the supplied MD template.

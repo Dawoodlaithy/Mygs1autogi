@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import re
 
 from openpyxl import load_workbook
+from python_calamine import CalamineWorkbook, CalamineError
 from rapidfuzz.fuzz import ratio
 
 from .text import header_key, normalize, text
@@ -39,23 +40,35 @@ class GPCMatcher:
 
     @classmethod
     def load(cls, path, minimum=90, lead=5):
-        book = load_workbook(path, read_only=True, data_only=True)
+        # Schema repeats the same brick for each attribute. Keep only unique pairs.
         try:
-            if "Schema" not in book:
-                raise ValueError("GPC reference has no Schema worksheet.")
-            rows = book["Schema"].iter_rows(values_only=True)
-            for n, row in enumerate(rows, 1):
-                keys = [header_key(v) for v in row]
-                if "brickcode" in keys and "bricktitle" in keys:
-                    code_col, title_col = keys.index("brickcode"), keys.index("bricktitle")
-                    break
-                if n >= 30:
-                    raise ValueError("Cannot locate BrickCode and BrickTitle headers.")
-            else:
-                raise ValueError("Cannot locate BrickCode and BrickTitle headers.")
-            return cls(((row[code_col], row[title_col]) for row in rows), minimum, lead)
-        finally:
-            book.close()
+            book = CalamineWorkbook.from_path(str(path))
+            try:
+                if "Schema" not in book.sheet_names:
+                    raise ValueError("GPC reference has no Schema worksheet.")
+                pairs = cls._brick_pairs(book.get_sheet_by_name("Schema").iter_rows())
+            finally:
+                book.close()
+        except (CalamineError, MemoryError):
+            book = load_workbook(path, read_only=True, data_only=True)
+            try:
+                if "Schema" not in book:
+                    raise ValueError("GPC reference has no Schema worksheet.")
+                pairs = cls._brick_pairs(book["Schema"].iter_rows(values_only=True))
+            finally:
+                book.close()
+        return cls(pairs, minimum, lead)
+
+    @staticmethod
+    def _brick_pairs(rows):
+        for n, row in enumerate(rows, 1):
+            keys = [header_key(v) for v in row]
+            if "brickcode" in keys and "bricktitle" in keys:
+                code, title = keys.index("brickcode"), keys.index("bricktitle")
+                return {(text(r[code]), text(r[title])) for r in rows if len(r) > max(code, title)}
+            if n >= 30:
+                break
+        raise ValueError("Cannot locate BrickCode and BrickTitle headers.")
 
     @staticmethod
     def distinctions(value):

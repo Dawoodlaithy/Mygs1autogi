@@ -1,0 +1,418 @@
+{
+  "workflow": "general",
+  "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\speedtest\\12345.xlsx",
+  "selected_sheet": "Sheet",
+  "header_row": 1,
+  "first_product_row": 2,
+  "field_mapping": {
+    "# Issues Margin": {
+      "column": 1,
+      "source_header": "# Issues Margin",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "02426fbf6cc20f73417c54c1b4f0777b3f7af235636152b687d435785ece536f",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\speedtest\\12345.xlsx",
+      "Sheet",
+      2
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\speedtest\\12345.xlsx",
+      "Sheet",
+      3
+    ]
+  ],
+  "destinations": {
+    "2": "GI",
+    "3": "GI"
+  },
+  "ready_source_rows": {
+    "GI": [
+      2,
+      3
+    ]
+  },
+  "rejected_source_rows": [],
+  "row_issues": {
+    "2": [],
+    "3": []
+  },
+  "details": {
+    "2": [],
+    "3": []
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Sheet",
+      "row": 2,
+      "field": "Unit Of Measures",
+      "source_value": "Gram",
+      "original": "Gram",
+      "english": "Gram",
+      "arabic": "غرام",
+      "code": "GRM",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Gram",
+          "code": "GRM",
+          "score": 100.0
+        },
+        {
+          "english": "Decigram",
+          "code": "DG",
+          "score": 66.67
+        },
+        {
+          "english": "Grain",
+          "code": "GRN",
+          "score": 66.67
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet",
+      "row": 2,
+      "field": "GPC",
+      "source_value": "Hair - Conditioner/Treatment",
+      "original": "Hair - Conditioner/Treatment",
+      "english": "Hair - Conditioner/Treatment",
+      "arabic": "",
+      "code": "10000346",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Hair - Conditioner/Treatment",
+          "code": "10000346",
+          "score": 100.0
+        },
+        {
+          "english": "Air Conditioning Refrigerants",
+          "code": "10005761",
+          "score": 66.67
+        },
+        {
+          "english": "Air Conditioners - Portable",
+          "code": "10005317",
+          "score": 65.45
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet",
+      "row": 2,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet",
+      "row": 3,
+      "field": "Unit Of Measures",
+      "source_value": "Gram",
+      "original": "Gram",
+      "english": "Gram",
+      "arabic": "غرام",
+      "code": "GRM",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Gram",
+          "code": "GRM",
+          "score": 100.0
+        },
+        {
+          "english": "Decigram",
+          "code": "DG",
+          "score": 66.67
+        },
+        {
+          "english": "Grain",
+          "code": "GRN",
+          "score": 66.67
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet",
+      "row": 3,
+      "field": "GPC",
+      "source_value": "Hair - Conditioner/Treatment",
+      "original": "Hair - Conditioner/Treatment",
+      "english": "Hair - Conditioner/Treatment",
+      "arabic": "",
+      "code": "10000346",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Hair - Conditioner/Treatment",
+          "code": "10000346",
+          "score": 100.0
+        },
+        {
+          "english": "Air Conditioning Refrigerants",
+          "code": "10005761",
+          "score": 66.67
+        },
+        {
+          "english": "Air Conditioners - Portable",
+          "code": "10005317",
+          "score": 65.45
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet",
+      "row": 3,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    }
+  ],
+  "original_source_values": {
+    "2": [
+      null,
+      "6251599000290",
+      "GTIN",
+      "Dabur",
+      "????",
+      "Hair Mask",
+      "???? ?????",
+      "Model 0",
+      "????? 0",
+      250,
+      "Gram",
+      "Egypt",
+      "Hair - Conditioner/Treatment",
+      null,
+      null,
+      null
+    ],
+    "3": [
+      null,
+      "6251599000467",
+      "GTIN",
+      "Dabur",
+      "????",
+      "Hair Mask",
+      "???? ?????",
+      "Model 1",
+      "????? 1",
+      250,
+      "Gram",
+      "Egypt",
+      "Hair - Conditioner/Treatment",
+      null,
+      null,
+      null
+    ]
+  },
+  "company_id": "12345",
+  "source_product_count": 2,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 2,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 2,
+    "Import": 0
+  },
+  "unique_rejected_count": 0,
+  "outputs": {
+    "GI": ".cache\\speedtest\\baseline\\benchmark\\12345_20261222_192415\\GI_Ready_2_benchmark.xlsx"
+  },
+  "issue_files": {},
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {}
+}

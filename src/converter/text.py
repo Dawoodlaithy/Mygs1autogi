@@ -1,6 +1,8 @@
 import re
 import unicodedata
 import math
+from rapidfuzz.distance import Levenshtein
+from rapidfuzz.fuzz import ratio
 
 
 # Unicode vulgar fractions have exact rational compatibility decompositions.
@@ -35,11 +37,32 @@ def trim(value):
 
 
 def arabic_text(value):
-    return trim(value).replace('×', '*').replace('x', '*')
+    return trim(trim(value).replace('×', '*').replace('x', '*').replace('&', ' \u0648 '))
 
 
-def sentence_text(value):
+_ARABIC_LETTER_NAMES = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (
+    '\u0625\u064a', '\u0628\u064a', '\u0633\u064a', '\u062f\u064a', '\u0625\u064a', '\u0625\u0641',
+    '\u062c\u064a', '\u0625\u062a\u0634', '\u0622\u064a', '\u062c\u0627\u064a', '\u0643\u064a',
+    '\u0625\u0644', '\u0625\u0645', '\u0625\u0646', '\u0623\u0648', '\u0628\u064a', '\u0643\u064a\u0648',
+    '\u0622\u0631', '\u0625\u0633', '\u062a\u064a', '\u064a\u0648', '\u0641\u064a', '\u062f\u0628\u0644\u064a\u0648',
+    '\u0625\u0643\u0633', '\u0648\u0627\u064a', '\u0632\u064a'
+)))
+
+
+def pack_arabic_text(value):
+    """Spell Latin letters by name, exclusively for Pharma Pack Info Arabic."""
+    if not isinstance(value, str):
+        return value
+    value = trim(value).replace('\u00d7', '*').replace('&', ' \u0648 ')
+    # Retain the established multiplication cleanup for numeric dimensions.
+    value = re.sub(r'(?<=\d)\s*[xX]\s*(?=\d)', '*', value)
+    return trim(re.sub(r'[A-Za-z]+', lambda match: ' '.join(_ARABIC_LETTER_NAMES[c.upper()] for c in match[0]), value))
+
+
+def sentence_text(value, *, lowercase=False):
     value = trim(value)
+    if lowercase:
+        value = value.lower()
     return re.sub(r'(^|[.!?]\s+)([^\W\d_])',
                   lambda match: match[1] + match[2].upper(), value)
 
@@ -87,10 +110,64 @@ def clean_variants(values):
     return values
 
 
-def clean_descriptions(values, family):
-    values = clean_variants(values) if family == 'general' else list(values)
+def remove_brand_phrase(value, brand):
+    """Remove exact brands and one-character typos; flag less certain matches."""
+    if not isinstance(value, str):
+        return value, False
+    pattern = r'[^\W_](?:[^\W_]|[\u064b-\u065f\u0670])*'
+    brand_tokens = [_description_key(m[0]) for m in re.finditer(pattern, text(brand))]
+    tokens = list(re.finditer(pattern, value))
+    if not brand_tokens:
+        return value, False
+    target = ' '.join(brand_tokens)
+    spans, uncertain = [], False
+    for i in range(len(tokens) - len(brand_tokens) + 1):
+        window = tokens[i:i + len(brand_tokens)]
+        keys = [_description_key(m[0]) for m in window]
+        candidate = ' '.join(keys)
+        exact = keys == brand_tokens
+        same_numbers = re.findall(r'\d+', candidate) == re.findall(r'\d+', target)
+        similar = (len(target.replace(' ', '')) >= 6 and same_numbers
+                   and all(a[:2] == b[:2] for a, b in zip(keys, brand_tokens)))
+        distance = Levenshtein.distance(candidate, target)
+        fuzzy = similar and distance == 1 and ratio(candidate, target) >= 90
+        if exact or fuzzy:
+            start, end = window[0].start(), window[-1].end()
+            if end < len(value) and value[end] in ',\u060c':
+                end += 1
+            spans.append((start, end))
+        elif similar and distance <= 2 and ratio(candidate, target) >= 80:
+            uncertain = True
+    if not spans:
+        return value, uncertain
+    chars = list(value)
+    for start, end in spans:
+        chars[start:end] = ' ' * (end - start)
+    return trim(''.join(chars)).strip(' ,;:-\u060c\u2013\u2014'), uncertain
+
+
+def clean_general_brand_fields(values):
+    values = list(values)
+    for brand, function, variant in ((3, 5, 7), (4, 6, 8)):
+        original_function = values[function]
+        values[function], _ = remove_brand_phrase(values[function], values[brand])
+        values[variant], _ = remove_brand_phrase(values[variant], values[brand])
+        values[variant] = clean_variant(values[variant], '', original_function)
+    return clean_variants(values)
+
+
+def brand_function_review(values):
+    return any(remove_brand_phrase(values[field], values[brand])[1]
+               for brand, fields in ((3, (5, 7)), (4, (6, 8))) for field in fields)
+
+
+def clean_descriptions(values, family, *, clean_function_brand=True, lowercase=False):
+    if family == 'general':
+        values = clean_general_brand_fields(values) if clean_function_brand else clean_variants(values)
+    else:
+        values = list(values)
     for index in (3, 5, 7):
-        values[index] = sentence_text(values[index]) if family == 'general' else trim(values[index])
+        values[index] = sentence_text(values[index], lowercase=lowercase) if family == 'general' else trim(values[index])
     for index in (4, 6, 8):
         values[index] = arabic_text(values[index])
     return values

@@ -4,7 +4,12 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from .text import identifier, text, example_gtin, replace_fractions
-from .mapping import detect, data_start, MappingError
+from .mapping import detect, data_start, MappingError, metadata_row
+
+
+def has_formulas(book):
+    # Inspect only stored cells; iter_rows can materialize large blank ranges.
+    return any(cell.data_type == 'f' for sheet in book for cell in sheet._cells.values())
 
 
 class SourceError(ValueError):
@@ -21,7 +26,7 @@ class Source:
     def __init__(self, path: Path, data_start_row=None, header_minimum=95, header_lead=5):
         self.path = path
         self.book = load_workbook(path, data_only=False)
-        self.cached = load_workbook(path, data_only=True)
+        self.cached = load_workbook(path, data_only=True) if has_formulas(self.book) else self.book
         self.warnings = []
         self.header_minimum, self.header_lead = header_minimum, header_lead
         try:
@@ -40,7 +45,8 @@ class Source:
 
     def close(self):
         self.book.close()
-        self.cached.close()
+        if self.cached is not self.book:
+            self.cached.close()
 
     def detect_header(self):
         try:
@@ -66,6 +72,8 @@ class Source:
         unknown_formula_rows = []
         for row in range(self.start, self.sheet.max_row + 1):
             cells = [self.sheet.cell(row, col) for col in self.columns]
+            if metadata_row([c.value for c in cells]):
+                continue
             actual = any(c.data_type != "f" and text(c.value) for c in cells)
             cached_actual = any(c.data_type == "f" and text(self.values_sheet.cell(row, c.column).value)
                                 for c in cells)

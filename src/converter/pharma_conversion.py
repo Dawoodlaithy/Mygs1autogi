@@ -1,4 +1,5 @@
 """Pharma validation and independent upload/GI export routes."""
+from .companies import select_company_ids
 from collections import Counter
 from copy import copy
 from datetime import date, datetime
@@ -16,7 +17,7 @@ from .issues import duplicate_groups, source_issues
 from .modes import pharma
 from .modes.general import template_book, blank
 from .paths import create_run_folder, filename_component, require_ticket
-from .text import text, normalize
+from .text import text, normalize, pack_arabic_text
 
 
 def validation_errors(row):
@@ -27,9 +28,8 @@ def validation_errors(row):
     if text(row[16]) and (len(text(row[16]))>50 or re.search(r'\s',text(row[16]))):found.append('Invalid Drug Registration Number')
     if text(row[2]) and text(row[2]) not in ('GTIN','GLN'):found.append('Invalid Type')
     if text(row[15]) and text(row[15]) not in ('active','inactive'):found.append('Invalid Product Status')
-    if text(row[17]) and not isinstance(row[17],(date,datetime)):
-        try:datetime.strptime(text(row[17]),'%d/%m/%Y')
-        except ValueError:found.append('Invalid Drug Registration Date')
+    date_error = pharma.registration_date_error(row[17])
+    if date_error:found.append(date_error)
     for index,limit in ((3,300),(4,300),(20,3000),(21,3000)):
         if len(text(row[index]))>limit:found.append('Invalid '+pharma.HEADERS[index])
     return found
@@ -68,8 +68,8 @@ def convert(path, options, template):
     if not path.is_file():
         raise ValueError(f'Input workbook no longer exists: {path}. Replace or remove this attachment.')
     sheet_name,mandatory=pharma.inspect_template(template)
-    company=path.stem if re.fullmatch('[0-9]+',path.stem) else options.company_id
-    if options.pharma_output=='gi' and not re.fullmatch('[0-9]+',company or ''):
+    company=select_company_ids(path, options.company_id, options.company_ids) if options.pharma_output=='gi' else ''
+    if options.pharma_output=='gi' and not company:
         raise ValueError(f'{path.name}: enter an explicit numeric Company ID for GI output; Ticket ID is not Company ID.')
     reference=template_book(template)
     try:
@@ -111,6 +111,8 @@ def convert(path, options, template):
             values,unit,gpc,diagnostics=refs.resolve(p.values,source.sheet.title,p.row,upload=True,gpc_representation=representation)
             audit.extend(diagnostics)
             row=list(values)+[source.value(p.row,extra[f]) if extra[f] else None for f in pharma.EXTRA]
+            row[17] = pharma.normalize_registration_date(row[17])
+            row[21] = pack_arabic_text(row[21])
             records[p.row]=row
             found=list(source_issues(p.values[0],options.exception))
             found += ['Missing '+pharma.HEADERS[c-1] for c in mandatory if blank(row[c-1])]
@@ -121,9 +123,8 @@ def convert(path, options, template):
             if text(row[16]) and (len(text(row[16]))>50 or re.search(r'\s',text(row[16]))): found.append('Invalid Drug Registration Number')
             if text(row[2]) and text(row[2]) not in ('GTIN','GLN'): found.append('Invalid Type')
             if text(row[15]) and text(row[15]) not in ('active','inactive'): found.append('Invalid Product Status')
-            if text(row[17]) and not isinstance(row[17],(date,datetime)):
-                try: datetime.strptime(text(row[17]),'%d/%m/%Y')
-                except ValueError: found.append('Invalid Drug Registration Date')
+            date_error = pharma.registration_date_error(row[17])
+            if date_error: found.append(date_error)
             if dosage_values:
                 if text(row[18]) and text(row[18]) not in dosage_values: found.append('Product Type Review')
                 if text(row[19]) and text(row[19]) not in dosage_values.get(text(row[18]),set()): found.append('Dosage Form Review')

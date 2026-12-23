@@ -7,7 +7,8 @@ from .mapping import normalized
 
 ALIASES = {"mg": "milligram", "g": "gram", "kg": "kilogram", "ml": "millilitre", "l": "litre",
            "meter": "metre", "liter": "litre", "milliliter": "millilitre", "kiloliter": "kilolitre",
-           "pcs": "piece", "pieces": "piece", "inch": "inches"}
+           "box": "base box", "pcs": "piece", "pieces": "piece", "inch": "inches",
+           "غرام": "gram"}
 
 
 @dataclass(frozen=True)
@@ -74,8 +75,8 @@ class UnitLookup(dict):
 
 def load_units(book, minimum=95, lead=5):
     """Find reference headers even when Excel truncates the lookup sheet name."""
-    result = {}
-    english_labels = {}
+    result = {normalize("gram"): "جرام"}
+    english_labels = {normalize("gram"): "gram"}
     for sheet in book:
         found = None
         for row in sheet.iter_rows(max_row=min(sheet.max_row, 30), values_only=True):
@@ -96,7 +97,7 @@ def load_units(book, minimum=95, lead=5):
             if not text(english) or not text(arabic):
                 continue
             key = normalize(english)
-            value = text(arabic)
+            value = "جرام" if key == normalize("gram") else text(arabic)
             if key in result and result[key] != value:
                 raise ValueError(f"Conflicting Arabic unit translations for {english!r}.")
             result[key] = value

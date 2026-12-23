@@ -6,13 +6,14 @@ import re
 import json
 import hashlib
 
+from .companies import select_company_ids
 from .config import GCP_CODE, GI_COLUMNS
 from .export import export
 from .source import Source
 from .flexible import FlexibleSource
 from .gpc import Match, Suggestion
 from .dropdowns import References
-from .text import normalize, proper, text, trim, clean_variant
+from .text import normalize, proper, text, trim, clean_variant, clean_general_brand_fields
 from .modes import get_handler
 from .issues import duplicate_groups, source_issues
 from .paths import create_run_folder, require_ticket
@@ -41,9 +42,13 @@ class Result:
     candidate_counts: dict = field(default_factory=dict)
     ready_counts: dict = field(default_factory=dict)
     configuration_count: int = 0
+    identical_duplicate_count: int = 0
+    identical_duplicate_file: Path | None = None
 
 
 def assemble(values, company, code, processing_date, units, warnings, mode="gsync", canonical_values=False):
+    if mode in ('general', 'gsync'):
+        values = clean_general_brand_fields(values)
     _, gtin, _, brand, brand_ar, function, function_ar, variant, variant_ar, quantity, unit, market, _, sku, url, _ = values
     handler = get_handler(mode)
     brand, brand_ar, function, function_ar, variant, variant_ar = handler.descriptions(
@@ -91,8 +96,8 @@ def convert(path, output, matcher, processing_date: date, reference=None, units=
     try:
         if not source.products:
             return Result(0, 0, {}, 0, {}, {}, ["No product records found", *source.warnings], None, ticket_id=ticket_id, exception=exception)
-        company = path.stem if re.fullmatch(r"[0-9]+", path.stem) else company_id if mode == 'gsync' else None
-        if not company or not re.fullmatch(r'[0-9]+', str(company)):
+        company = select_company_ids(path, company_id)
+        if not company:
             raise ValueError(f"Filename stem {path.stem!r} is not a numeric company ID. Gsync requires an explicit numeric Company ID / --company-id for descriptive filenames.")
         if units is None:
             units = {}

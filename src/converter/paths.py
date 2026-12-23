@@ -47,6 +47,8 @@ def organize_result(result, output_root, now=None):
     if not old.is_relative_to(root) or old == root or not old.is_dir():
         raise ValueError('Completed run folder is unavailable or outside Output.')
     owned = list(result.outputs.values()) + list(result.issue_files.values())
+    if result.identical_duplicate_file:
+        owned.append(result.identical_duplicate_file)
     owned += [p for p in (result.output, result.audit_path) if p]
     if not owned or any(not Path(p).resolve().is_relative_to(old) for p in owned):
         raise ValueError('No completed outputs or invalid run file ownership.')
@@ -69,6 +71,8 @@ def organize_result(result, output_root, now=None):
     result.audit_path = relocated(result.audit_path)
     result.outputs = {k: relocated(v) for k, v in result.outputs.items()}
     result.issue_files = {k: relocated(v) for k, v in result.issue_files.items()}
+    if result.identical_duplicate_file:
+        result.identical_duplicate_file = relocated(result.identical_duplicate_file)
     result.run_dir = target
     result._organized = True
     return target

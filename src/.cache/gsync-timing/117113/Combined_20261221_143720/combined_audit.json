@@ -1,0 +1,409 @@
+{
+  "workflow": "general",
+  "combined": true,
+  "sources": [
+    {
+      "workflow": "general",
+      "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of _Duplicate Data_GI_2_117113.xlsx",
+      "selected_sheet": "Barcodes",
+      "header_row": 1,
+      "first_product_row": 6,
+      "field_mapping": {
+        "Barcode": {
+          "column": 2,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 3,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 4,
+          "source_header": "Brand Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 5,
+          "source_header": "Brand Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 6,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 7,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 8,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 9,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 10,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 11,
+          "source_header": "Unit Of Measures",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Target Market": {
+          "column": 12,
+          "source_header": "Target Market",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "GPC": {
+          "column": 13,
+          "source_header": "GPC",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 14,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 15,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": 16,
+          "source_header": "Product Status",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "# Issues Margin": {
+          "column": 17,
+          "source_header": "Issues",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "eebbfdc2d42a2b1421d32ed7abe69c935abcbf1b72c092a886f32e2b4cf4c01b",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Gysnc Sheet.xlsx",
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of _Duplicate Data_GI_2_117113.xlsx",
+          "Barcodes",
+          6
+        ],
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of _Duplicate Data_GI_2_117113.xlsx",
+          "Barcodes",
+          7
+        ]
+      ],
+      "destinations": {
+        "6": "GI",
+        "7": "GI"
+      },
+      "ready_source_rows": {
+        "GI": [
+          6,
+          7
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "6": [],
+        "7": []
+      },
+      "details": {
+        "6": [],
+        "7": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Unit Of Measures",
+          "source_value": "count",
+          "original": "count",
+          "english": "Count",
+          "arabic": "عدد",
+          "code": "1N",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 40.0,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Count",
+              "code": "1N",
+              "score": 100.0
+            },
+            {
+              "english": "Month",
+              "code": "MON",
+              "score": 60.0
+            },
+            {
+              "english": "Ounce",
+              "code": "ONZ",
+              "score": 60.0
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "GPC",
+          "source_value": 10001198,
+          "original": 10001198,
+          "english": "Mobile Phones/Smartphones",
+          "arabic": "",
+          "code": "10001198",
+          "method": "Exact English",
+          "score": 100,
+          "margin": 0,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Target Market",
+          "source_value": "Egypt",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Unit Of Measures",
+          "source_value": "count",
+          "original": "count",
+          "english": "Count",
+          "arabic": "عدد",
+          "code": "1N",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 40.0,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Count",
+              "code": "1N",
+              "score": 100.0
+            },
+            {
+              "english": "Month",
+              "code": "MON",
+              "score": 60.0
+            },
+            {
+              "english": "Ounce",
+              "code": "ONZ",
+              "score": 60.0
+            }
+          ],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "GPC",
+          "source_value": 10001198,
+          "original": 10001198,
+          "english": "Mobile Phones/Smartphones",
+          "arabic": "",
+          "code": "10001198",
+          "method": "Exact English",
+          "score": 100,
+          "margin": 0,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [],
+          "destination": "GI"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Target Market",
+          "source_value": "Egypt",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "GI"
+        }
+      ],
+      "original_source_values": {
+        "6": [
+          null,
+          "6438409100948",
+          "GTIN",
+          "Nokia",
+          "نوكيا",
+          "Mobile Phone/ Tablet",
+          "اجهزة لوحية/الهواتف الذكية",
+          "105 TA-1416 DS / Charcoal",
+          "هاتف 105 تي إيه-1416 بشريحتين – فحمي",
+          1,
+          "count",
+          "Egypt",
+          10001198,
+          null,
+          null,
+          null,
+          "Duplicate Data; Duplicate English Name; Duplicate Arabic Name"
+        ],
+        "7": [
+          null,
+          "6438409108999",
+          "GTIN",
+          "Nokia",
+          "نوكيا",
+          "Mobile Phone/ Tablet",
+          "اجهزة لوحية/الهواتف الذكية",
+          "105 TA-1416 DS EG / Charcoal",
+          "هاتف 105 تي إيه-1416 بشريحتين – إصدار مصر – فحمي",
+          1,
+          "count",
+          "Egypt",
+          10001198,
+          null,
+          null,
+          null,
+          "Duplicate Data; Duplicate English Name; Duplicate Arabic Name"
+        ]
+      },
+      "company_id": "117113",
+      "source_product_count": 2,
+      "candidate_counts": {
+        "MyGS1": 0,
+        "GI": 2,
+        "Import": 0
+      },
+      "ready_counts": {
+        "MyGS1": 0,
+        "GI": 2,
+        "Import": 0
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gsync-timing\\117113\\Combined_20261221_143720\\GI_Ready_2_117113.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {}
+    }
+  ],
+  "failed_sources": [],
+  "input_paths": [
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Copy of _Duplicate Data_GI_2_117113.xlsx"
+  ],
+  "cross_file_duplicate_gtins": [],
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 2,
+    "Import": 0
+  },
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gsync-timing\\117113\\Combined_20261221_143720\\GI_Ready_2_117113.xlsx"
+  }
+}

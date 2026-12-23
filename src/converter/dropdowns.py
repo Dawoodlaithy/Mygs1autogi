@@ -18,6 +18,7 @@ def key(value):
 ALIASES = {
     'unit': {**UNIT_ALIASES, 'pc':'piece', 'pece':'piece', 'قطعة':'piece', 'قطعه':'piece'},
     'country': {'السعودية':'Saudi Arabia', 'مصر':'Egypt', 'ksa':'Saudi Arabia',
+                'dubai':'United Arab Emirates', 'dubar':'United Arab Emirates',
                 'uae':'United Arab Emirates', 'الإمارات':'United Arab Emirates',
                 'uk':'United Kingdom', 'usa':'United States', 'us':'United States',
                 'بريطانيا':'United Kingdom', 'امريكا':'United States'},
@@ -86,7 +87,12 @@ class Dropdown:
     def match(self, value):
         norm = key(value)
         if norm not in self.cache:
-            self.cache[norm] = self._match(norm)
+            result = self._match(norm)
+            # A reference may now outlive a single conversion.
+            if len(self.cache) >= 8192:
+                self.cache.clear()
+            self.cache[norm] = result
+            return Resolution(original=value, **result)
         return Resolution(original=value, **self.cache[norm])
 
     def _match(self, norm):
@@ -226,7 +232,7 @@ class References:
         gpc = self.resolve_gpc(values[12],optional=upload)
         if upload and gpc_representation == 'code' and gpc.status == 'accepted' and not gpc.code:
             gpc.status, gpc.reason = 'review','Template expects a code but the accepted dropdown entry has no code'
-        countries = [self.country.match(v.strip()) for v in text(values[11]).split(';')]
+        countries = [self.country.match(v) for v in country_values(values[11], self.country)]
         for field,results in [('Unit Of Measures',[unit]),('GPC',[gpc]),('Target Market',countries)]:
             for result in results:
                 index = {'Unit Of Measures':10,'GPC':12,'Target Market':11}[field]
@@ -235,10 +241,33 @@ class References:
         if unit.status == 'accepted':
             mapped[10] = unit.english
         if all(c.status != 'review' for c in countries):
-            mapped[11] = '; '.join(c.english for c in countries if c.english)
+            mapped[11] = ','.join(dict.fromkeys(c.english for c in countries if c.english))
         if upload and gpc.status == 'accepted':
             mapped[12] = gpc.code if gpc_representation == 'code' else gpc.english
         return mapped,unit,gpc,records
+
+
+def country_values(value, lookup):
+    """Split market lists while preserving country names containing separators."""
+    value = text(value)
+    protected = {}
+    labels = sorted({label for label, _, _ in lookup.labels
+                     if re.search(r'[,;\u060c]|\band\b', label, re.IGNORECASE)}, key=len, reverse=True)
+    for label in labels:
+        token = f'COUNTRYPROTECTED{len(protected)}TOKEN'
+        pattern = r'(?<!\w)' + re.escape(label).replace(r'\ ', r'\s+') + r'(?!\w)'
+        value, count = re.subn(pattern, lambda match: token, value, flags=re.IGNORECASE)
+        if count:
+            protected[token] = label
+    parts = re.split(r'[,;\u060c]|\band\b', value, flags=re.IGNORECASE)
+    result = []
+    for part in parts:
+        part = part.strip()
+        for token, label in protected.items():
+            part = part.replace(token, label)
+        if part:
+            result.append(part)
+    return result or ['']
 
 
 def upload_gpc_representation(book, references, sheet_name='Barcodes', gpc_column=13):

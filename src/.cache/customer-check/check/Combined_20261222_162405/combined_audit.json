@@ -1,0 +1,1440 @@
+{
+  "workflow": "general",
+  "combined": true,
+  "sources": [
+    {
+      "workflow": "general",
+      "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+      "selected_sheet": "Barcodes",
+      "header_row": 1,
+      "first_product_row": 6,
+      "field_mapping": {
+        "Barcode": {
+          "column": 1,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 2,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 3,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 4,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 5,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 6,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 7,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 8,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 17,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 9,
+          "source_header": "Brand English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 10,
+          "source_header": "Brand Arabic",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 11,
+          "source_header": "Unit Of Measures English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 12
+        },
+        "Target Market": {
+          "column": 13,
+          "source_header": "Target Market English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 14
+        },
+        "GPC": {
+          "column": 15,
+          "source_header": "GPC English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 16
+        },
+        "# Issues Margin": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "b22e3107f98ec0361ef33440468a3b8fe5236f321c331a9408b92f89f388a138",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+          "Barcodes",
+          6
+        ],
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+          "Barcodes",
+          7
+        ],
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+          "Barcodes",
+          8
+        ],
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+          "Barcodes",
+          9
+        ]
+      ],
+      "destinations": {
+        "6": "Import",
+        "7": "Import",
+        "8": "Import",
+        "9": "Import"
+      },
+      "ready_source_rows": {
+        "Import": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "6": [],
+        "7": [],
+        "8": [],
+        "9": []
+      },
+      "details": {
+        "6": [],
+        "7": [],
+        "8": [],
+        "9": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 6,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 7,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 8,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 8,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 8,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 9,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 9,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 9,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        }
+      ],
+      "original_source_values": {
+        "6": [
+          null,
+          "GTIN",
+          " Hair Mask ",
+          " ماسك الشعر ",
+          " Deep Conditioning ",
+          " ترطيب عميق",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "7": [
+          null,
+          "GTIN",
+          " Hair Mask ",
+          " ماسك الشعر  ",
+          "Intensive Nourish ",
+          "تغذية مكثفة",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "8": [
+          null,
+          "GTIN",
+          "CBB Hair Mask ",
+          " كرتونه ماسك الشعر ",
+          " Deep Conditioning ",
+          " ترطيب عميق",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "9": [
+          null,
+          "GTIN",
+          "CBB  Hair Mask ",
+          " كرتونه ماسك الشعر  ",
+          "Intensive Nourish ",
+          "تغذية مكثفة",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "company_id": null,
+      "source_product_count": 4,
+      "candidate_counts": {
+        "MyGS1": 0,
+        "GI": 0,
+        "Import": 4
+      },
+      "ready_counts": {
+        "MyGS1": 0,
+        "GI": 0,
+        "Import": 4
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\customer-check\\check\\Combined_20261222_162405\\MyGS1_Import_Ready_8_check.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {}
+    },
+    {
+      "workflow": "general",
+      "input_path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+      "selected_sheet": "Barcodes",
+      "header_row": 1,
+      "first_product_row": 2,
+      "field_mapping": {
+        "Barcode": {
+          "column": 1,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 2,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 5,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 6,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 7,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 8,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 9,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 10,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 19,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 11,
+          "source_header": "Brand English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 12,
+          "source_header": "Brand Arabic",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 13,
+          "source_header": "Unit Of Measures English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 14
+        },
+        "Target Market": {
+          "column": 15,
+          "source_header": "Target Market English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 16
+        },
+        "GPC": {
+          "column": 17,
+          "source_header": "GPC English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0,
+          "fallback_column": 18
+        },
+        "# Issues Margin": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "23eed52a33959a255f1265b7c00865d9c2f9508a88f004e00f1733c64dacb035",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+          "Barcodes",
+          2
+        ],
+        [
+          "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+          "Barcodes",
+          3
+        ],
+        [
+          "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+          "Barcodes",
+          4
+        ],
+        [
+          "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx",
+          "Barcodes",
+          5
+        ]
+      ],
+      "destinations": {
+        "2": "Import",
+        "3": "Import",
+        "4": "Import",
+        "5": "Import"
+      },
+      "ready_source_rows": {
+        "Import": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": []
+      },
+      "details": {
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Barcodes",
+          "row": 2,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 2,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 2,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 3,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 3,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 3,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 4,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 4,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 4,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 5,
+          "field": "Unit Of Measures",
+          "source_value": "Gram",
+          "original": "Gram",
+          "english": "Gram",
+          "arabic": "غرام",
+          "code": "GRM",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Gram",
+              "code": "GRM",
+              "score": 100.0
+            },
+            {
+              "english": "Decigram",
+              "code": "DG",
+              "score": 66.67
+            },
+            {
+              "english": "Grain",
+              "code": "GRN",
+              "score": 66.67
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 5,
+          "field": "GPC",
+          "source_value": "Hair - Conditioner/Treatment",
+          "original": "Hair - Conditioner/Treatment",
+          "english": "Hair - Conditioner/Treatment",
+          "arabic": "بلسم ملطف / معالجات - الشعر",
+          "code": "10000346",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Hair - Conditioner/Treatment",
+              "code": "10000346",
+              "score": 100.0
+            },
+            {
+              "english": "Air Conditioning Refrigerants",
+              "code": "10005761",
+              "score": 66.67
+            },
+            {
+              "english": "Air Conditioners - Portable",
+              "code": "10005317",
+              "score": 65.45
+            }
+          ],
+          "destination": "Import"
+        },
+        {
+          "worksheet": "Barcodes",
+          "row": 5,
+          "field": "Target Market",
+          "source_value": "Egypt ",
+          "original": "Egypt",
+          "english": "Egypt",
+          "arabic": "مصر",
+          "code": "EG",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 42.85714285714286,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Egypt",
+              "code": "EG",
+              "score": 100.0
+            },
+            {
+              "english": "Ethiopia",
+              "code": "ET",
+              "score": 57.14
+            },
+            {
+              "english": "Guadeloupe",
+              "code": "GP",
+              "score": 57.14
+            }
+          ],
+          "destination": "Import"
+        }
+      ],
+      "original_source_values": {
+        "2": [
+          null,
+          null,
+          "Dabur Amla Hair Mask Deep Conditioning 250g ",
+          "دابر أملا ماسك الشعر ترطيب عميق 250 جم",
+          " Hair Mask ",
+          " ماسك الشعر ",
+          " Deep Conditioning ",
+          " ترطيب عميق",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "3": [
+          null,
+          null,
+          "Dabur Amla Hair Mask Intensive Nourish 250g ",
+          "دابر أملا ماسك الشعر تغذية مكثفة 250 جم",
+          " Hair Mask ",
+          " ماسك الشعر  ",
+          "Intensive Nourish ",
+          "تغذية مكثفة",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "4": [
+          null,
+          null,
+          "CBB Dabur Amla Hair Mask Deep Conditioning 250g ",
+          "كرتونه دابر أملا ماسك الشعر ترطيب عميق 250 جم",
+          "CBB Hair Mask ",
+          " كرتونه ماسك الشعر ",
+          " Deep Conditioning ",
+          " ترطيب عميق",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "5": [
+          null,
+          null,
+          "CBB Dabur Amla Hair Mask Intensive Nourish 250g ",
+          "كرتونه دابر أملا ماسك الشعر تغذية مكثفة 250 جم",
+          "CBB  Hair Mask ",
+          " كرتونه ماسك الشعر  ",
+          "Intensive Nourish ",
+          "تغذية مكثفة",
+          250,
+          null,
+          "Dabur Amla",
+          "دابر أملا",
+          "Gram",
+          "غرام",
+          "Egypt ",
+          "مصر ",
+          "Hair - Conditioner/Treatment",
+          "بلسم ملطف / معالجات - الشعر",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "company_id": null,
+      "source_product_count": 4,
+      "candidate_counts": {
+        "MyGS1": 0,
+        "GI": 0,
+        "Import": 4
+      },
+      "ready_counts": {
+        "MyGS1": 0,
+        "GI": 0,
+        "Import": 4
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\customer-check\\check\\Combined_20261222_162405\\MyGS1_Import_Ready_8_check.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {}
+    }
+  ],
+  "failed_sources": [],
+  "input_paths": [
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\products (1) (1).xlsx",
+    "C:\\Users\\AhmedEl-Laithy\\Downloads\\products From Cst.xlsx"
+  ],
+  "cross_file_duplicate_gtins": [],
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 0,
+    "Import": 8
+  },
+  "outputs": {
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\customer-check\\check\\Combined_20261222_162405\\MyGS1_Import_Ready_8_check.xlsx"
+  }
+}

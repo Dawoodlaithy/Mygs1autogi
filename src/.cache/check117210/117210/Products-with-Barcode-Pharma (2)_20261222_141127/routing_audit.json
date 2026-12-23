@@ -1,0 +1,966 @@
+{
+  "workflow": "pharma",
+  "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+  "selected_sheet": "Barcodes",
+  "header_row": 1,
+  "first_product_row": 6,
+  "field_mapping": {
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Trade Name English",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Trade Name Arabic",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "145e0efb8b884572a273537b131143ab20253a678a61baab419967be08decc84",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "Reference\\Products-with-Barcode-Pharma.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": null
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      6
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      7
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      8
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      9
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      10
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Products-with-Barcode-Pharma (2).xlsx",
+      "Barcodes",
+      11
+    ]
+  ],
+  "destinations": {
+    "6": "GI",
+    "7": "GI",
+    "8": "GI",
+    "9": "GI",
+    "10": "GI",
+    "11": "GI"
+  },
+  "ready_source_rows": {
+    "GI": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "rejected_source_rows": [
+    11
+  ],
+  "row_issues": {
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": [
+      "Eng Charc in Func Arab"
+    ]
+  },
+  "details": {
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": [
+      "English letters in Functional Name Arabic: ED, BPH, PAH",
+      "Generated: English letters in functional_name_arabic: ED, BPH, PAH"
+    ]
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "GPC",
+      "source_value": "Pharmaceutical Drugs",
+      "original": "Pharmaceutical Drugs",
+      "english": "Pharmaceutical Drugs",
+      "arabic": "",
+      "code": "10005845",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Pharmaceutical Drugs",
+          "code": "10005845",
+          "score": 100.0
+        },
+        {
+          "english": "Pharmaceutical Compounding - Bases",
+          "code": "10008141",
+          "score": 66.67
+        },
+        {
+          "english": "Veterinary Pharmaceuticals",
+          "code": "10000514",
+          "score": 65.22
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    }
+  ],
+  "original_source_values": {
+    "6": [
+      null,
+      6251599000290,
+      "GTIN",
+      "Glemax 4mg",
+      "جليماكس 4 مجم",
+      "Antidiabetic",
+      "علاج السكر ",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "25851/2021",
+      "2021-06-12 00:00:00",
+      "Human Pharmaceutical",
+      "tablet ",
+      "Carton box containing 2(Al/Transparent colorless PVC/PVDC) strips , each of 15 tablets with insert leaflet ",
+      "علبة كرتونية تحتوي على شريطين (من الألمنيوم/بولي فينيل كلوريد شفاف عديم اللون/بولي فينيل كلوريد-بولي فينيليدين كلوريد)، يضم كل منهما 15 قرصاً، مع نشرة داخلية."
+    ],
+    "7": [
+      null,
+      6251599000467,
+      "GTIN",
+      "Lecital 40 mg",
+      "ليسيتال 40 مجم",
+      "antidepressant",
+      "مضاد اكتئاب ",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "254477/2021",
+      "2021-06-13 00:00:00",
+      "Human Pharmaceutical",
+      "Film Coated Tablets",
+      "Carton box containing 2(opaquePVC/PVDC)  strips , each of 15 CAPETS  with printed Aluminium foil blister pack with insert leaflet ",
+      "علبة كرتونية تحتوي على شريطين (من مادة PVC/PVDC المعتمة)، يضم كل منهما 15 كبسولة، مغلفة برقائق ألومنيوم مطبوعة، مع نشرة داخلية."
+    ],
+    "8": [
+      null,
+      6251599000627,
+      "GTIN",
+      "Prexal 5mg ",
+      "بريكسال 5 مجم ",
+      "antipsychotic",
+      "للامراض النفسية و العصبية",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "25485/2021",
+      "2021-07-07 00:00:00",
+      "Human Pharmaceutical",
+      "Film Coated Tablets",
+      "Carton box containing 3(AL/AL)strips each of 10 tablets with insert leaflet ",
+      "علبة كرتونية تحتوي على 3 شرائط (ألمنيوم/ألمنيوم)، يضم كل منها 10 أقراص، مع نشرة داخلية."
+    ],
+    "9": [
+      null,
+      6251599000634,
+      "GTIN",
+      "prexal 10 mg ",
+      "بريكسال 10 مجم ",
+      "antipsychotic",
+      "للامراض النفسية و العصبية",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "35803/2022",
+      "2022-07-09 00:00:00",
+      "Human Pharmaceutical",
+      "Film Coated Tablets",
+      "Carton box containing 6(AL/AL)blisters each of 5 tablets with insert leaflet ",
+      "علبة كرتونية تحتوي على 6 شرائط (ألمنيوم/ألمنيوم)، يضم كل منها 5 أقراص، مع نشرة داخلية."
+    ],
+    "10": [
+      null,
+      6251599001921,
+      "GTIN",
+      "Joswe Quzal 200mg",
+      "جوسوي كوزال 200 مجم",
+      "antipsychotic",
+      "للامراض النفسية و العصبية",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "35342/2022",
+      "16/3/2022",
+      "Human Pharmaceutical",
+      "Film Coated Tablets",
+      "carton box containig 3 colorless transparent PVC/PVDC/Aluminium foli blister of 10 tablets with afolded pack insert ",
+      "علبة كرتونية تحتوي على 3 شرائط (بليستر) شفافة عديمة اللون، مصنوعة من مادة PVC/PVDC ورقائق الألومنيوم، يضم كل منها 10 أقراص، مع نشرة داخلية مطوية."
+    ],
+    "11": [
+      null,
+      6251599003055,
+      "GTIN",
+      "Link 5 mg ",
+      "لينك 5 مجم ",
+      "treat erectile dysfunction (ED), benign prostatic hyperplasia (BPH), and pulmonary arterial hypertension (PAH)",
+      "علاج ضعف الانتصاب (ED)، وتضخم البروستاتا الحميد (BPH)، وارتفاع ضغط الدم الشرياني الرئوي (PAH)",
+      null,
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Pharmaceutical Drugs",
+      null,
+      null,
+      null,
+      "34751/2021",
+      "2021-07-07 00:00:00",
+      "Human Pharmaceutical",
+      "Film Coated Tablets",
+      "carton box containig 2 colorless transparent PVC/PVDC/Aluminium foli blister of 15 tablets with afolded pack insert ",
+      "علبة كرتونية تحتوي على شريطين (بليستر) من مادة PVC/PVDC/رقائق الألومنيوم، شفافين وعديمي اللون، يضم كل منهما 15 قرصاً، مع نشرة داخلية مطوية."
+    ]
+  },
+  "company_id": "33378",
+  "source_product_count": 6,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 6,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 5,
+    "Import": 0
+  },
+  "unique_rejected_count": 1,
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\check117210\\117210\\Products-with-Barcode-Pharma (2)_20261222_141127\\GI_Ready_5_117210.xlsx"
+  },
+  "issue_files": {
+    "Eng Charc in Func Arab_GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\check117210\\117210\\Products-with-Barcode-Pharma (2)_20261222_141127\\Eng Charc in Func Arab_GI_1_117210.xlsx"
+  },
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {}
+}

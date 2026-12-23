@@ -96,9 +96,9 @@ class IssueTemplates(unittest.TestCase):
                         values[3] = '  sample   API  '
                         values[4] = '  منتج   10x20 × 30  '
                         if family == 'pharma':
-                            values[17] = datetime(2026, 11, 5)
+                            values[17] = '5-11-2026'
                             values[20] = '  Pack   API  '
-                            values[21] = '  عبوة   2x3 × 4  '
+                            values[21] = '  عبوة   2x3 × 4 PVDC '
                         sheet.append(values)
                     book.save(source)
                     book.close()
@@ -130,7 +130,7 @@ class IssueTemplates(unittest.TestCase):
                                 self.assertEqual(sheet.cell(r, 18).number_format, 'dd/mm/yyyy')
                                 self.assertEqual(sheet.cell(r, 18).value, datetime(2026, 11, 5))
                                 self.assertEqual(row[20], 'Pack API')
-                                self.assertEqual(row[21], 'عبوة 2*3 * 4')
+                                self.assertEqual(row[21], 'عبوة 2*3 * 4 بي في دي سي')
                         returned_rows.update(row[2] for row in saved['Routing Diagnostics'].iter_rows(min_row=2,values_only=True))
                         saved.close()
                     self.assertEqual(returned_rows, {2,3,4})

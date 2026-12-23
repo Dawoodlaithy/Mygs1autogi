@@ -1,0 +1,922 @@
+{
+  "workflow": "general",
+  "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+  "selected_sheet": "Barcodes",
+  "header_row": 1,
+  "first_product_row": 6,
+  "field_mapping": {
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "7b778b895dcbe54a337ac8b38d19347b41c88546f065211724a3fb6a31c82345",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      6
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      7
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      8
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      9
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      10
+    ],
+    [
+      "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Input\\Upload Mygs1.xlsx",
+      "Barcodes",
+      11
+    ]
+  ],
+  "destinations": {
+    "6": "GI",
+    "7": "GI",
+    "8": "GI",
+    "9": "GI",
+    "10": "GI",
+    "11": "GI"
+  },
+  "ready_source_rows": {
+    "GI": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "rejected_source_rows": [],
+  "row_issues": {
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": []
+  },
+  "details": {
+    "6": [],
+    "7": [],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": []
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "GPC",
+      "source_value": "Feminine Hygiene - Towels/Pads",
+      "original": "Feminine Hygiene - Towels/Pads",
+      "english": "Feminine Hygiene - Towels/Pads",
+      "arabic": "",
+      "code": "10000376",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 20.754716981132077,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Feminine Hygiene - Towels/Pads",
+          "code": "10000376",
+          "score": 100.0
+        },
+        {
+          "english": "Feminine Hygiene - Cups",
+          "code": "10000482",
+          "score": 79.25
+        },
+        {
+          "english": "Feminine Hygiene - Tampons",
+          "code": "10000320",
+          "score": 78.57
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 6,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "GPC",
+      "source_value": "Feminine Hygiene - Towels/Pads",
+      "original": "Feminine Hygiene - Towels/Pads",
+      "english": "Feminine Hygiene - Towels/Pads",
+      "arabic": "",
+      "code": "10000376",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 20.754716981132077,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Feminine Hygiene - Towels/Pads",
+          "code": "10000376",
+          "score": 100.0
+        },
+        {
+          "english": "Feminine Hygiene - Cups",
+          "code": "10000482",
+          "score": 79.25
+        },
+        {
+          "english": "Feminine Hygiene - Tampons",
+          "code": "10000320",
+          "score": 78.57
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 7,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "GPC",
+      "source_value": "Shaving - Razors - Disposable (Non Powered)",
+      "original": "Shaving - Razors - Disposable (Non Powered)",
+      "english": "Shaving - Razors - Disposable (Non Powered)",
+      "arabic": "",
+      "code": "10000370",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 4.444444444444443,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Shaving - Razors - Disposable (Non Powered)",
+          "code": "10000370",
+          "score": 100.0
+        },
+        {
+          "english": "Shaving - Razors - Non Disposable (Non Powered)",
+          "code": "10000730",
+          "score": 95.56
+        },
+        {
+          "english": "Shaving - Razors (Powered)",
+          "code": "10000831",
+          "score": 75.36
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 8,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "Unit Of Measures",
+      "source_value": "Base box",
+      "original": "Base box",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 52.94117647058824,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Barrel US",
+          "code": "BLL",
+          "score": 47.06
+        },
+        {
+          "english": "Board Foot",
+          "code": "BFT",
+          "score": 44.44
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "GPC",
+      "source_value": "Shaving - Razors - Disposable (Non Powered)",
+      "original": "Shaving - Razors - Disposable (Non Powered)",
+      "english": "Shaving - Razors - Disposable (Non Powered)",
+      "arabic": "",
+      "code": "10000370",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 4.444444444444443,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Shaving - Razors - Disposable (Non Powered)",
+          "code": "10000370",
+          "score": 100.0
+        },
+        {
+          "english": "Shaving - Razors - Non Disposable (Non Powered)",
+          "code": "10000730",
+          "score": 95.56
+        },
+        {
+          "english": "Shaving - Razors (Powered)",
+          "code": "10000831",
+          "score": 75.36
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 9,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "GPC",
+      "source_value": "Feminine Hygiene - Towels/Pads",
+      "original": "Feminine Hygiene - Towels/Pads",
+      "english": "Feminine Hygiene - Towels/Pads",
+      "arabic": "",
+      "code": "10000376",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 20.754716981132077,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Feminine Hygiene - Towels/Pads",
+          "code": "10000376",
+          "score": 100.0
+        },
+        {
+          "english": "Feminine Hygiene - Cups",
+          "code": "10000482",
+          "score": 79.25
+        },
+        {
+          "english": "Feminine Hygiene - Tampons",
+          "code": "10000320",
+          "score": 78.57
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 10,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "GPC",
+      "source_value": "Feminine Hygiene - Towels/Pads",
+      "original": "Feminine Hygiene - Towels/Pads",
+      "english": "Feminine Hygiene - Towels/Pads",
+      "arabic": "",
+      "code": "10000376",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 20.754716981132077,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Feminine Hygiene - Towels/Pads",
+          "code": "10000376",
+          "score": 100.0
+        },
+        {
+          "english": "Feminine Hygiene - Cups",
+          "code": "10000482",
+          "score": 79.25
+        },
+        {
+          "english": "Feminine Hygiene - Tampons",
+          "code": "10000320",
+          "score": 78.57
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 11,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    }
+  ],
+  "original_source_values": {
+    "6": [
+      null,
+      8006530582803,
+      "GTIN",
+      "Always",
+      null,
+      "Menstrual Care - Feminine Care",
+      null,
+      "ALW CBO LNG 4X48 ZOLA SU CRA",
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Feminine Hygiene - Towels/Pads",
+      83933932,
+      null,
+      null
+    ],
+    "7": [
+      null,
+      8006530582803,
+      "GTIN",
+      "Always",
+      null,
+      "Menstrual Care - Feminine Care",
+      null,
+      "ALW CBO LNG 4X48 ZOLA SU CRA",
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Feminine Hygiene - Towels/Pads",
+      83933932,
+      null,
+      null
+    ],
+    "8": [
+      null,
+      8006530763561,
+      "GTIN",
+      "Blue II",
+      null,
+      "Female Disposable Razor - Shave Care",
+      null,
+      "B24 Venus Daisy 2 5ct (5x12)",
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Shaving - Razors - Disposable (Non Powered)",
+      83956196,
+      null,
+      null
+    ],
+    "9": [
+      null,
+      "8006530763417",
+      "GTIN",
+      "Blue II",
+      null,
+      "Male Disposable Razor - Shave Care",
+      null,
+      "Blue 2 Plus Bags 5 WKDA (5x12)",
+      null,
+      1,
+      "Base box",
+      "Egypt",
+      "Shaving - Razors - Disposable (Non Powered)",
+      83956168,
+      null,
+      null
+    ],
+    "10": [
+      null,
+      8006530582797,
+      "GTIN",
+      "Always",
+      null,
+      "Menstrual Care - Feminine Care",
+      null,
+      "ALW CBO LNG 4X48 ZOLA SU CRA",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Feminine Hygiene - Towels/Pads",
+      83933932,
+      null,
+      null
+    ],
+    "11": [
+      null,
+      8006530582797,
+      "GTIN",
+      "Always",
+      null,
+      "Menstrual Care - Feminine Care",
+      null,
+      "ALW CBO LNG 4X48 ZOLA SU CRA",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Feminine Hygiene - Towels/Pads",
+      83933932,
+      null,
+      null
+    ]
+  },
+  "company_id": "70315",
+  "source_product_count": 6,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 6,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 6,
+    "Import": 0
+  },
+  "unique_rejected_count": 0,
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\artifacts\\117097\\Upload Mygs1_20261220_132409\\GI_Ready_6_117097.xlsx"
+  },
+  "issue_files": {},
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {}
+}

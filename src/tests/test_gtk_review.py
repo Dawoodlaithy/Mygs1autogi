@@ -241,3 +241,63 @@ def test_separate_files_do_not_publish_partial_batch_on_collision(folder):
         create_gtk_issue_files(original, gtk, output, TEMPLATE, ticket_id='115174')
     assert list(output.iterdir()) == [existing]
     assert existing.read_bytes() == b'existing file'
+
+
+def test_template_metadata_and_example_are_ignored_in_all_gtk_tables(folder):
+    gtk = gtk_file(folder)
+    expected = collect_errors(gtk)
+    book = load_workbook(gtk)
+    labels = ['\u0631\u0642\u0645 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u0627\u0644\u062e\u0627\u0635 \u0628\u0627\u0644\u0645\u0646\u062a\u062c / \u0627\u0644\u0635\u0646\u0641',
+              '\u0644\u0627\u0628\u062f \u0623\u0646 \u064a\u0643\u0648\u0646 \u0623\u0631\u0642\u0627\u0645 \u0641\u0642\u0637',
+              'Yes', 'Barcode', '6221234567891', '06221234567891']
+    for sheet in book:
+        headers = [c.value for c in sheet[1]]
+        key = 'original_gtin' if sheet.title == 'gtk_check_digit' else 'requested_gtin'
+        for value in labels:
+            row = [None] * len(headers)
+            row[headers.index(key)] = value
+            if 'errors' in headers:
+                row[headers.index('errors')] = 'Product is inactive'
+            sheet.append(row)
+    book.save(gtk)
+    book.close()
+    assert collect_errors(gtk) == expected
+
+
+def test_unknown_invalid_gtin_is_still_reported(folder):
+    gtk = gtk_file(folder)
+    book = load_workbook(gtk)
+    book['gtk_gi_errors'].append(['NOT-A-GTIN', 'Product is inactive'])
+    book.save(gtk)
+    book.close()
+    with pytest.raises(ValueError, match='Invalid GTK matching key'):
+        collect_errors(gtk)
+
+
+def test_original_metadata_with_blank_labels_is_skipped(folder):
+    book = template_book(TEMPLATE)
+    sheet = book['Barcodes']
+    sheet.title = 'Issues Sheet'
+    sheet['A1'] = '# Issues Margin'
+    for row in range(2, 6):
+        sheet.cell(row, 1).value = None
+    for cells in sheet.iter_rows(min_row=6):
+        for cell in cells:
+            cell.value = None
+    for row, gtin in enumerate(('1234567890123', '2234567890123', '3234567890123', '4234567890123'), 6):
+        sheet.cell(row, 2, gtin)
+        sheet.cell(row, 4, 'Brand')
+        sheet.cell(row, 6, 'Device')
+        sheet.cell(row, 10, 1)
+    original = folder / 'blank-metadata-labels.xlsx'
+    book.save(original)
+    book.close()
+    before = hashlib.sha256(original.read_bytes()).digest()
+    result = create_gtk_issue_files(original, gtk_file(folder), folder / 'out', TEMPLATE, ticket_id='test')
+    assert result.products == 3
+    assert hashlib.sha256(original.read_bytes()).digest() == before
+    for path in result.files.values():
+        saved = load_workbook(path, read_only=True, data_only=True)
+        values = [row[1] for row in saved.active.iter_rows(min_row=6, values_only=True) if row[1] is not None]
+        assert values and all(str(value).isdigit() for value in values)
+        saved.close()

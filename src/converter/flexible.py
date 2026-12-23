@@ -5,7 +5,7 @@ from pathlib import Path
 from .readers import read_book
 from .config import SOURCE_HEADERS, GI_COLUMNS
 from .mapping import map_row, normalized, data_start, metadata_row, APPROVED
-from .source import Source, SourceError, Product
+from .source import Source, SourceError, Product, has_formulas
 from .text import text, identifier, clean_gtin, example_gtin, replace_fractions
 
 
@@ -32,8 +32,22 @@ ALIASES = {normalized(key): value for key, value in ALIASES.items()}
 AMBIGUOUS = {"name", "description", "size", "code", "description english", "description arabic"}
 
 
+EXPORT_FIELDS = {10: 'unit of measures', 11: 'target market', 12: 'gpc'}
+
+
+def customer_export(labels):
+    return {'brand english', 'functional name english', 'net content'} <= set(labels)
+
+
 def headers(values, row, minimum, lead):
     mapped = map_row(values, row, minimum, lead)
+    labels = [normalized(v) for v in values]
+    aliases = ALIASES
+    if customer_export(labels):
+        aliases = {**ALIASES, 'brand english': 3, 'brand arabic': 4}
+        for field, name in EXPORT_FIELDS.items():
+            preferred = name + ' english'
+            aliases[preferred if preferred in labels else name + ' arabic'] = field
     pharma_table = sum(normalized(v) in {'drug registration number', 'drug registration date',
                                        'dosage form', 'pack info english', 'pack info arabic'}
                        for v in values) >= 2
@@ -42,7 +56,7 @@ def headers(values, row, minimum, lead):
         del mapped.columns[0]
         mapped.details.pop(SOURCE_HEADERS[0], None)
     for col, value in enumerate(values, 1):
-        field = ALIASES.get(normalized(value))
+        field = aliases.get(normalized(value))
         if field is None:
             continue
         if field in mapped.columns and mapped.columns[field] != col:
@@ -58,7 +72,7 @@ def headers(values, row, minimum, lead):
                                and pharma_table)
                       and (normalized(value) == normalized(label)
                            or normalized(value) in APPROVED[field]
-                           or ALIASES.get(normalized(value)) == field)]
+                           or aliases.get(normalized(value)) == field)]
         if len(candidates) > 1:
             mapped.problems[field] = f'Multiple source columns for {label}: {candidates}'
     return mapped
@@ -76,7 +90,7 @@ class FlexibleSource(Source):
                  sheet_name=None, mapping_profile=None, sheet_selector=None, mapping_selector=None, *, import_mode=False, allow_empty=False, routing=False):
         self.path = Path(path)
         self.book = read_book(path, data_only=False)
-        self.cached = read_book(path, data_only=True)
+        self.cached = read_book(path, data_only=True) if has_formulas(self.book) else self.book
         self.warnings = []
         try:
             candidates = {}
@@ -90,7 +104,7 @@ class FlexibleSource(Source):
                                   'unitofmeasure english', 'unitofmeasure arabic',
                                   'country name english', 'country name enaglish', 'country name arabic', 'country code'}
                 product_markers = APPROVED[1] | APPROVED[3] | APPROVED[5] | {'ean', 'english brand'}
-                if len(role_headers & lookup_markers) >= 2 and not role_headers & product_markers:
+                if len(role_headers & lookup_markers) >= 2 and not role_headers & product_markers and not customer_export(role_headers):
                     continue
                 matches = []
                 for cells in sheet.iter_rows():
@@ -111,6 +125,12 @@ class FlexibleSource(Source):
                 mapped = max(matches, key=lambda m: (len(m.columns), -m.row))
                 start = data_start_row or data_start(sheet, mapped)
                 rows = self.actual_rows(sheet, start, mapped.columns.get(1))
+                signature = [normalized(c.value) for c in sheet[mapped.row]]
+                if customer_export(signature):
+                    rows = [r for r in rows if not all(normalized(sheet.cell(r, c).value) == label
+                                                       for c, label in enumerate(signature, 1) if label)]
+                    if rows:
+                        start = rows[0]
                 if rows or import_mode or allow_empty:
                     candidates[sheet.title] = (mapped, start, rows)
             if any(candidate[2] for candidate in candidates.values()):
@@ -143,8 +163,12 @@ class FlexibleSource(Source):
                 elif possible and 1 not in mapped.columns:
                     mapped.problems[1]=f'Possible GTIN column {possible[0]} needs confirmed mapping before routing'
             problems = [problem for field,problem in mapped.problems.items() if not import_mode or field not in (0,1,15)]
+            keys = [normalized(v) for v in labels]
+            ambiguous = AMBIGUOUS
+            if customer_export(keys):
+                ambiguous = ambiguous - {'description english', 'description arabic'}
             problems += [f"Unresolved column {i}: {v}" for i, v in enumerate(labels, 1)
-                         if normalized(v) in AMBIGUOUS and i not in mapped.columns.values()]
+                         if normalized(v) in ambiguous and i not in mapped.columns.values()]
             if 1 not in mapped.columns and not import_mode and not routing:
                 problems.append('Identify Barcode/GTIN (or explicitly confirm it is absent)')
             if not import_mode and 9 in mapped.columns and any(re.search(r'[^\d\s.,+\-]', text(self.values_sheet.cell(r,mapped.columns[9]).value)) for r in rows):
@@ -183,6 +207,16 @@ class FlexibleSource(Source):
             for i,label in enumerate(SOURCE_HEADERS):
                 self.mapping_details.setdefault(label, dict(column=None, source_header=None, method='unmapped', score=0, runner_up=0))
             self.unmapped_headers = [f'{i}: {v}' for i,v in enumerate(labels,1) if i not in mapped.columns.values()]
+            fallbacks = {}
+            if customer_export(keys):
+                for field, name in EXPORT_FIELDS.items():
+                    col = self.columns[field]
+                    arabic = name + ' arabic'
+                    if col and keys[col-1] == name + ' english' and keys.count(arabic) == 1:
+                        fallback = keys.index(arabic) + 1
+                        if fallback not in self.columns:
+                            fallbacks[field] = fallback
+                            self.mapping_details[SOURCE_HEADERS[field]]['fallback_column'] = fallback
             self.raw_rows, self.products, self.quantity_reviews = {}, [], {}
             self.gtin_reviews = {}
             for row in rows:
@@ -196,6 +230,9 @@ class FlexibleSource(Source):
                         self.gtin_reviews[row] = str(error)
                         raw.append(self.sheet.cell(row,col).value)
                 values = [raw[col-1] if col else None for col in self.columns]
+                for field, col in fallbacks.items():
+                    if not text(values[field]):
+                        values[field] = raw[col-1]
                 for field in ((1,) if import_mode else (1,13)):
                     if self.columns[field]:
                         try:

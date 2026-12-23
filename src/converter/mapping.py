@@ -1,9 +1,11 @@
 """Conservative field mapping. Product values never enter fuzzy header matching."""
 from dataclasses import dataclass
+from functools import lru_cache
 import re
 import unicodedata
 from rapidfuzz.fuzz import ratio
 from .config import SOURCE_HEADERS, ALIASES
+from .text import example_gtin
 
 
 class MappingError(ValueError):
@@ -11,7 +13,12 @@ class MappingError(ValueError):
 
 
 def normalized(value):
-    return " ".join(re.sub(r"[^\w\s]+|_+", " ", unicodedata.normalize("NFC", "" if value is None else str(value))).casefold().split())
+    return _normalized_text("" if value is None else str(value))
+
+
+@lru_cache(maxsize=8192)
+def _normalized_text(value):
+    return " ".join(re.sub(r"[^\w\s]+|_+", " ", unicodedata.normalize("NFC", value)).casefold().split())
 
 
 APPROVED = {i: {normalized(v) for v in aliases} for i, aliases in enumerate(ALIASES)}
@@ -37,7 +44,13 @@ for field, aliases in ARABIC_ALIASES.items():
 
 
 def semantic(value):
-    words = normalized(value).split()
+    families, language = _semantic_text(normalized(value))
+    return set(families), language
+
+
+@lru_cache(maxsize=2048)
+def _semantic_text(value):
+    words = value.split()
     def has(*tokens):
         return any(w == t or len(w) >= 5 and ratio(w, t) >= 85 for w in words for t in tokens)
     arabic, english = has("arabic", "ar"), has("english", "en")
@@ -52,7 +65,7 @@ def semantic(value):
                           "type": ("type",), "issues": ("issues", "margin")}.items():
         if has(*tokens):
             families.add(family)
-    return families, language
+    return frozenset(families), language
 
 
 @dataclass
@@ -119,9 +132,25 @@ def detect(sheet, required=(), minimum=95, lead=5, strict=True):
     return best
 
 
+_METADATA_ANCHORS = {normalized(v) for v in (
+    '\u0631\u0642\u0645 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062f \u0627\u0644\u062e\u0627\u0635 \u0628\u0627\u0644\u0645\u0646\u062a\u062c / \u0627\u0644\u0635\u0646\u0641',
+    '\u0644\u0627\u0628\u062f \u0623\u0646 \u064a\u0643\u0648\u0646 \u0623\u0631\u0642\u0627\u0645 \u0641\u0642\u0637',
+    'The brand name of the product that appears on the consumer package',
+)}
+_METADATA_DETAILS = _METADATA_ANCHORS | {normalized(v) for v in (
+    'GTIN \u0646\u0648\u0639 \u0627\u0644\u0631\u0642\u0645', 'Product type', 'Variable product information',
+    'active/inactive', '\u064a\u0642\u0628\u0644 \u0623\u0631\u0642\u0627\u0645 \u0648\u062d\u0631\u0641',
+    '\u0644\u0627\u0628\u062f \u0627\u0646 \u064a\u0643\u0648\u0646 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0647 \u0641\u0642\u0637',
+    '\u064a\u062c\u0628 \u0623\u0646 \u064a\u0643\u0648\u0646 GTIN \u0623\u0648 GLN',
+)}
+
+
 def metadata_row(values):
     marker = normalized(values[0]).rstrip(':?') if values else ''
-    return (marker in {'field description', 'field descriptions', 'description', 'remarks', 'remark',
+    contents = [normalized(value) for value in values]
+    content_metadata = any(value in _METADATA_ANCHORS for value in contents) and sum(
+        value in _METADATA_DETAILS for value in contents) >= 2
+    return (content_metadata or marker in {'field description', 'field descriptions', 'description', 'remarks', 'remark',
                        'mandatory', 'mandatory field', 'examples', 'example', 'instructions', 'instruction',
                        'enter data below', 'technical', 'data type', 'field type', 'template placeholder',
                        'sample', 'sample data'}
@@ -134,7 +163,10 @@ def data_start(sheet, mapping):
     start = mapping.row + 1
     while start <= sheet.max_row:
         values = [c.value for c in sheet[start]]
-        if not any(v is not None and str(v).strip() for v in values) or metadata_row(values):
+        if (not any(v is not None and str(v).strip() for v in values) or metadata_row(values)
+                or (mapping.columns.get(1) and example_gtin(values[mapping.columns[1] - 1])
+                    and start > mapping.row + 1
+                    and metadata_row([cell.value for cell in sheet[start - 1]]))):
             start += 1
         else:
             break

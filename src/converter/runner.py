@@ -48,6 +48,7 @@ class RunOptions:
     import_template: Path | None = None
     gi_template: Path | None = None
     company_ids: dict | None = None
+    checkpoint: Callable[..., None] = lambda final=False: None
 
 
 def workflow_name(options):
