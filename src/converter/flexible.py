@@ -6,7 +6,7 @@ from .readers import read_book
 from .config import SOURCE_HEADERS, GI_COLUMNS
 from .mapping import map_row, normalized, data_start, metadata_row, APPROVED
 from .source import Source, SourceError, Product
-from .text import text, identifier, clean_gtin, example_gtin
+from .text import text, identifier, clean_gtin, example_gtin, replace_fractions
 
 
 class SheetChoice(SourceError):
@@ -246,4 +246,4 @@ class FlexibleSource(Source):
         value = self.values_sheet.cell(row,col).value if cell.data_type == 'f' else cell.value
         if cell.data_type == 'f' and value is None or cell.data_type == 'e':
             raise SourceError(f'{self.sheet.title}!{cell.coordinate}: Excel error or unavailable formula cache; recalculate and save source.')
-        return value
+        return replace_fractions(value)

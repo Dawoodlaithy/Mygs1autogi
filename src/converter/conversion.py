@@ -12,7 +12,7 @@ from .source import Source
 from .flexible import FlexibleSource
 from .gpc import Match, Suggestion
 from .dropdowns import References
-from .text import normalize, proper, text, trim
+from .text import normalize, proper, text, trim, clean_variant
 from .modes import get_handler
 from .issues import duplicate_groups, source_issues
 from .paths import create_run_folder, require_ticket
@@ -48,6 +48,9 @@ def assemble(values, company, code, processing_date, units, warnings, mode="gsyn
     handler = get_handler(mode)
     brand, brand_ar, function, function_ar, variant, variant_ar = handler.descriptions(
         brand, brand_ar, function, function_ar, variant, variant_ar)
+    if mode in ('general', 'gsync'):
+        variant = clean_variant(variant, brand, function)
+        variant_ar = clean_variant(variant_ar, brand_ar, function_ar)
     quantity, unit = text(quantity), trim(unit)
     net = " ".join(filter(None, (quantity, unit))) if canonical_values else proper(" ".join(filter(None, (quantity, unit))))
     arabic_unit = units.get(normalize(unit)) if unit else None

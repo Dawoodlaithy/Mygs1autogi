@@ -43,10 +43,8 @@ class MyGS1ReviewTests(unittest.TestCase):
             result = create_review(root / 'ready.xlsx', root / 'report.xlsx', root / 'out.xlsx')
             self.assertEqual((result.matched, result.errors, result.unmatched), (1, 1, 0))
             saved = load_workbook(result.path)
-            self.assertEqual(saved['MyGS1 Review']['B2'].value, 6)
-            self.assertEqual(saved['MyGS1 Review']['F2'].value, 'Unsupported symbols')
-            self.assertEqual(saved['MyGS1 Issues']['C3'].value, '\ufeffRow Number ')
-            self.assertIsNone(saved['Ready to Upload']['A6'].value)
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
+            self.assertIn('Unsupported symbols', saved['MyGS1 Issue']['B6'].value)
             self.assertEqual(result.ready, 0)
             saved.close()
 
@@ -92,25 +90,15 @@ class MyGS1ReviewTests(unittest.TestCase):
             result = create_review(ready, report, output)
             self.assertEqual((result.matched, result.unmatched, result.errors), (1, 3, 6))
             saved = load_workbook(output)
-            self.assertEqual(saved['Ready to Upload']['A6'].value, '062200002')
-            self.assertEqual(saved['Ready to Upload']['B6'].value, 'Unaffected product')
-            self.assertEqual(saved['Ready to Upload']['A7'].value, '062200003')
-            self.assertEqual(saved['Barcodes']['A5'].value, 'Example')
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
             self.assertEqual(result.ready, 2)
             issues = saved['MyGS1 Issue']
             self.assertEqual(issues['A6'].value, '062200001')
             self.assertIsNone(issues['A7'].value)
-            self.assertEqual(issues['O1'].value, 'Errors')
-            self.assertEqual(issues['O6'].value, 'Column Name: Name, Barcode; Error Type: Unsupported symbols, Invalid')
+            self.assertEqual(issues['C1'].value, 'Errors')
+            self.assertEqual(issues['C6'].value, 'Column Name: Name, Barcode; Error Type: Unsupported symbols, Invalid')
             self.assertEqual(issues['A5'].value, 'Example')
-            self.assertEqual(saved['Barcodes']['A6'].value, '062200001')
-            self.assertEqual(saved['Lookup']['A1'].value, 'Keep me')
-            self.assertEqual(saved['MyGS1 Issues']['E1'].value, '1 Invalid Lines')
-            review = saved['MyGS1 Review']
-            self.assertEqual(review['G2'].value, '062200001')
-            self.assertEqual(review['G3'].value, '062200001')
-            self.assertEqual(review['G2'].number_format, '@')
-            self.assertEqual(review['C5'].value, 'Unmatched row')
+            self.assertEqual(issues['A6'].number_format, '@')
             saved.close()
             self.assertEqual(hashes, [hashlib.sha256(p.read_bytes()).digest() for p in (ready, report)])
             with self.assertRaises(ValueError):
@@ -118,12 +106,16 @@ class MyGS1ReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 create_review(ready, report, output)
 
-    def test_column_o_conflict_does_not_overwrite(self):
+    def test_errors_append_after_template_without_overwriting(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             book = Workbook()
             book.active.title = 'Barcodes'
             book.active.cell(1, 15, 'Image URL')
+            book.active.cell(1, 16, 'Product Status')
+            book.active.cell(6, 15, 'https://example.com/product.jpg')
+            book.active.cell(6, 16, 'active')
+            book.active.cell(6, 8, 'Pipe \u00bd inch')
             book.active.cell(6, 1, '6220001')
             book.save(root / 'ready.xlsx')
             book.close()
@@ -132,9 +124,47 @@ class MyGS1ReviewTests(unittest.TestCase):
             book.active.append([6, 1, 'Name', 'Invalid'])
             book.save(root / 'report.xlsx')
             book.close()
-            with self.assertRaisesRegex(ValueError, 'Column O already contains'):
-                create_review(root / 'ready.xlsx', root / 'report.xlsx', root / 'out.xlsx')
-            self.assertFalse((root / 'out.xlsx').exists())
+            result = create_review(root / 'ready.xlsx', root / 'report.xlsx', root / 'out.xlsx')
+            saved = load_workbook(result.path)
+            for name in ('MyGS1 Issue',):
+                self.assertEqual(saved[name]['O1'].value, 'Image URL')
+                self.assertEqual(saved[name]['P1'].value, 'Product Status')
+                self.assertEqual(saved[name]['O6'].value, 'https://example.com/product.jpg')
+                self.assertEqual(saved[name]['P6'].value, 'active')
+            self.assertEqual(saved['MyGS1 Issue']['H6'].value, 'Pipe 1/2 inch')
+            self.assertEqual(saved['MyGS1 Issue']['Q1'].value, 'Errors')
+            self.assertEqual(saved['MyGS1 Issue']['Q6'].value, 'Column Name: Name; Error Type: Invalid')
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
+            self.assertEqual(saved['MyGS1 Issue'].max_column, 17)
+            saved.close()
+
+    def test_missing_row_matches_only_unique_barcode(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            book = Workbook()
+            sheet = book.active
+            sheet.title = 'Barcodes'
+            sheet.cell(1, 2, 'Barcode')
+            for row, barcode in ((6, '06221381033812'), (7, '6221381033829'), (8, '6221381033829')):
+                sheet.cell(row, 2, barcode)
+            book.save(root / 'ready.xlsx')
+            book.close()
+            book = Workbook()
+            book.active.append(HEADERS)
+            for row, message in ((None, 'Already exists 06221381033812'),
+                                 (None, 'Already exists 6221381033829'),
+                                 (None, 'Already exists 9999999999999'),
+                                 (999, 'Already exists 06221381033812')):
+                book.active.append([row, 1, 'Product Barcode', message])
+            book.save(root / 'report.xlsx')
+            book.close()
+            result = create_review(root / 'ready.xlsx', root / 'report.xlsx', root / 'out.xlsx')
+            self.assertEqual((result.matched, result.unmatched, result.ready), (1, 3, 2))
+            saved = load_workbook(result.path)
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
+            self.assertEqual(saved['MyGS1 Issue']['C6'].value,
+                             'Column Name: Product Barcode; Error Type: Already exists 06221381033812')
+            saved.close()
 
     def test_real_import_template_headers_and_dropdowns(self):
         with TemporaryDirectory() as folder:
@@ -143,7 +173,6 @@ class MyGS1ReviewTests(unittest.TestCase):
             book = load_workbook(template)
             source = book['Barcodes']
             metadata = [[cell.value for cell in row] for row in source.iter_rows(max_row=5, max_col=14)]
-            validation_count = len(source.data_validations.dataValidation)
             for row in source.iter_rows(min_row=6):
                 for cell in row:
                     cell.value = None
@@ -159,11 +188,13 @@ class MyGS1ReviewTests(unittest.TestCase):
             report.close()
             result = create_review(root / 'ready.xlsx', root / 'report.xlsx', root / 'out.xlsx')
             saved = load_workbook(result.path)
-            for name in ('Ready to Upload', 'MyGS1 Issue'):
+            for name in ('MyGS1 Issue',):
                 sheet = saved[name]
                 self.assertEqual([[cell.value for cell in row] for row in sheet.iter_rows(max_row=5, max_col=14)], metadata)
-                self.assertEqual(len(sheet.data_validations.dataValidation), validation_count)
-            self.assertEqual(saved['Ready to Upload']['C6'].value, 'Ready product')
+                self.assertTrue(all(rule.type != 'list' or str(rule.formula1 or '').startswith(chr(34))
+                                    for rule in sheet.data_validations.dataValidation))
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
+            self.assertIsNone(saved['MyGS1 Issue']['C7'].value)
             self.assertEqual(saved['MyGS1 Issue']['C6'].value, 'Issue product')
             self.assertEqual(saved['MyGS1 Issue']['O6'].value, 'Column Name: Brand Name, Variant; Error Type: Invalid')
             saved.close()
@@ -183,12 +214,11 @@ class MyGS1ReviewTests(unittest.TestCase):
             self.assertGreater(result.errors, 0)
             self.assertGreater(result.matched, 0)
             saved = load_workbook(result.path)
-            affected = {row[1] for row in saved['MyGS1 Review'].iter_rows(min_row=2, values_only=True)
-                        if row[2] == 'Matched'}
-            remaining = [row[0] for row in saved['Ready to Upload'].iter_rows(min_row=6, values_only=True)
-                         if row[0] is not None]
-            self.assertEqual(remaining, [str(6220000000000 + row) for row in range(6, 200)
-                                         if row not in affected])
+            self.assertEqual(saved.sheetnames, ['MyGS1 Issue'])
+            affected = [row[0] for row in saved['MyGS1 Issue'].iter_rows(min_row=6, values_only=True)
+                        if row[0] is not None]
+            self.assertEqual(len(affected), result.matched)
+            self.assertEqual(len(set(affected)), result.matched)
             self.assertEqual(result.ready + result.matched, 194)
             saved.close()
 

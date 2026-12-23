@@ -908,7 +908,7 @@ class ConverterApp:
             return
         try:
             result = create_review(ready, report, output)
-            summary = (f'MyGS1 review: {result.ready} products in Ready to Upload, {result.matched} affected products in MyGS1 Issue, '
+            summary = (f'MyGS1 review: {result.matched} affected products in MyGS1 Issue (one sheet), '
                        f'{result.errors} error entries, {result.unmatched} unmatched entries.\n{result.path}')
             self.append_log(summary)
             self.status.set(summary)

@@ -4,8 +4,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from io import BytesIO
 import unicodedata
+import re
 
 from openpyxl import load_workbook
+
+from .text import replace_fractions
 
 
 HEADERS = ('Row number', 'Error Count', 'Column Name', 'Error Type')
@@ -77,22 +80,17 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None):
         if any(n in book for n in ('MyGS1 Issues', 'MyGS1 Review', 'Ready to Upload', 'MyGS1 Issue')):
             raise ValueError('This workbook already contains MyGS1 review sheets. Select the original Ready file.')
         first_product = 6 if source.title == 'Barcodes' else 2
-        if any(source.cell(r, 15).value is not None for r in range(1, source.max_row + 1)):
-            raise ValueError('Column O already contains template data. Errors cannot be placed in O without overwriting it. No output was created.')
-        issues = book.create_sheet('MyGS1 Issues')
-        for row in feedback:
-            for original in row:
-                cell = issues.cell(original.row, original.column)
-                cell.value = original.value
-                cell.data_type = original.data_type
-                if original.has_style:
-                    cell._style = copy(original._style)
-                cell.number_format = original.number_format
-        for key, dimension in feedback.column_dimensions.items():
-            issues.column_dimensions[key].width = dimension.width
-        review = book.create_sheet('MyGS1 Review')
-        review.append(['Issue', 'Ready Row', 'Match Status', 'Error Count', 'Column Name', 'Error Type'] +
-                      [source.cell(1, c).value for c in range(1, source.max_column + 1)])
+        errors_column = source.max_column + 1
+        barcode_columns = [c for c in range(1, source.max_column + 1)
+                           if header_key(source.cell(1, c).value) in
+                           {'barcode', 'productbarcode', 'gtin', 'productgtin'}]
+        barcode_rows = {}
+        if len(barcode_columns) == 1:
+            for r in range(first_product, source.max_row + 1):
+                value = source.cell(r, barcode_columns[0]).value
+                barcode = str(value).strip() if value is not None else ''
+                if re.fullmatch(r'[0-9]+', barcode):
+                    barcode_rows.setdefault(barcode, []).append(r)
         matched, unmatched = set(), 0
         grouped = {}
         for entry in entries:
@@ -101,6 +99,11 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None):
                 number = int(str(raw).strip())
             except (ValueError, TypeError):
                 number = None
+            if raw is None or not str(raw).strip():
+                tokens = re.findall(r'(?<!\w)[0-9]+(?!\w)', str(error or ''))
+                candidates = {r for token in tokens for r in barcode_rows.get(token, [])}
+                if len(candidates) == 1:
+                    number = candidates.pop()
             valid = (number is not None and first_product <= number <= source.max_row and
                      any(source.cell(number, c).value is not None for c in range(1, source.max_column + 1)))
             if valid:
@@ -112,30 +115,10 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None):
                         collected.append(text)
             else:
                 unmatched += 1
-            values = [f'{column}: {error}', raw, 'Matched' if valid else 'Unmatched row', count, column, error]
-            target_row = review.max_row + 1
-            for c, value in enumerate(values, 1):
-                cell = review.cell(target_row, c, value)
-                if isinstance(value, str):
-                    cell.data_type = 's'
-            if valid:
-                for c in range(1, source.max_column + 1):
-                    original = source.cell(number, c)
-                    cell = review.cell(target_row, c + 6, original.value)
-                    cell.data_type = original.data_type
-                    cell._style = copy(original._style)
-        review.freeze_panes = 'G2'
-        review.auto_filter.ref = review.dimensions
-        for c in range(1, review.max_column + 1):
-            review.column_dimensions[review.cell(1, c).column_letter].width = 24 if c != 1 else 55
-        # Keep the submitted sheet as evidence; create two template-based splits.
-        ready_sheet = book.copy_worksheet(source)
-        ready_sheet.title = 'Ready to Upload'
         issue_sheet = book.copy_worksheet(source)
         issue_sheet.title = 'MyGS1 Issue'
-        for target in (ready_sheet, issue_sheet):
-            target.data_validations = deepcopy(source.data_validations)
-            target.conditional_formatting = deepcopy(source.conditional_formatting)
+        issue_sheet.data_validations = deepcopy(source.data_validations)
+        issue_sheet.conditional_formatting = deepcopy(source.conditional_formatting)
         product_rows = [r for r in range(first_product, source.max_row + 1)
                         if any(source.cell(r, c).value is not None for c in range(1, source.max_column + 1))]
         def populate(target, rows):
@@ -153,27 +136,38 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None):
                 target.row_dimensions[dest].index = dest
                 for c in range(1, source.max_column + 1):
                     original = source.cell(original_row, c)
-                    cell = target.cell(dest, c, original.value)
+                    value = original.value if original.data_type == 'f' else replace_fractions(original.value)
+                    cell = target.cell(dest, c, value)
                     cell.data_type = original.data_type
                     cell._style = copy(original._style)
                     cell.hyperlink = copy(original.hyperlink)
                     cell.comment = copy(original.comment)
         ready_rows = [r for r in product_rows if r not in matched]
         issue_rows = [r for r in product_rows if r in matched]
-        populate(ready_sheet, ready_rows)
         populate(issue_sheet, issue_rows)
-        issue_sheet.cell(1, 15, 'Errors')
-        issue_sheet.column_dimensions['O'].width = 80
+        issue_sheet.cell(1, errors_column, 'Errors')
+        issue_sheet.column_dimensions[issue_sheet.cell(1, errors_column).column_letter].width = 80
         for dest, original_row in enumerate(issue_rows, first_product):
             names, messages = grouped[original_row]
-            cell = issue_sheet.cell(dest, 15, 'Column Name: ' + ', '.join(names) +
+            cell = issue_sheet.cell(dest, errors_column, 'Column Name: ' + ', '.join(names) +
                                     '; Error Type: ' + ', '.join(messages))
             cell.data_type = 's'
             alignment = copy(cell.alignment)
             alignment.wrap_text = True
             cell.alignment = alignment
         ready_count = len(ready_rows)
-        book.active = book.index(ready_sheet)
+        for sheet in list(book):
+            if sheet is not issue_sheet:
+                book.remove(sheet)
+        issue_sheet.sheet_state = 'visible'
+        book.active = 0
+        # Lookup sheets are intentionally excluded from this single-sheet export.
+        # Keep inline dropdowns; remove list rules whose ranges no longer exist.
+        issue_sheet.data_validations.dataValidation = [
+            rule for rule in issue_sheet.data_validations.dataValidation
+            if rule.type != 'list' or str(rule.formula1 or '').startswith('"')
+        ]
+        book.defined_names.clear()
         # Exclusive creation prevents overwriting another output, including concurrent runs.
         with BytesIO() as buffer:
             book.save(buffer)

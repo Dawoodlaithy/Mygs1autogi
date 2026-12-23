@@ -3,7 +3,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from .text import identifier, text, example_gtin
+from .text import identifier, text, example_gtin, replace_fractions
 from .mapping import detect, data_start, MappingError
 
 
@@ -59,7 +59,7 @@ class Source:
         cell = cached if raw.data_type == "f" else raw
         if cell.data_type == "e":
             raise SourceError(f"Original Sheet!{raw.coordinate}: source Excel error {cell.value}.")
-        return cell.value
+        return replace_fractions(cell.value)
 
     def read_products(self):
         products = []

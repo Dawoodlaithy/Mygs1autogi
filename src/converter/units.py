@@ -6,7 +6,7 @@ from .mapping import normalized
 
 
 ALIASES = {"mg": "milligram", "g": "gram", "kg": "kilogram", "ml": "millilitre", "l": "litre",
-           "liter": "litre", "milliliter": "millilitre", "kiloliter": "kilolitre",
+           "meter": "metre", "liter": "litre", "milliliter": "millilitre", "kiloliter": "kilolitre",
            "pcs": "piece", "pieces": "piece", "inch": "inches"}
 
 
