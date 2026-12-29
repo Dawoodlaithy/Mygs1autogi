@@ -29,6 +29,8 @@ ALIASES = {"trade name english": 3, "trade name arabic": 4, "ean": 1, "english b
            "country": 11, "country/target market": 11,
            "existing issues": 0, "detected issues": 0, "issues": 0, "issue": 0}
 ALIASES = {normalized(key): value for key, value in ALIASES.items()}
+ALIASES.update({'barocode': 1, 'brand en': 3, 'brand arabi': 4, 'func en': 5,
+                'func ara': 6, 'fync ara': 6, 'variant en': 7, 'variant aran': 8})
 AMBIGUOUS = {"name", "description", "size", "code", "description english", "description arabic"}
 
 
@@ -43,6 +45,10 @@ def headers(values, row, minimum, lead):
     mapped = map_row(values, row, minimum, lead)
     labels = [normalized(v) for v in values]
     aliases = ALIASES
+    # Short labels are ambiguous outside the standard barcode template.
+    if (labels[1:3] in (['barcode', 'type'], ['barocode', 'type'])
+            and len(labels) >= 13 and labels[10] == 'uom' and labels[12] == 'gpc'):
+        aliases = {**aliases, 'net': 9, 'tam': 11}
     if customer_export(labels):
         aliases = {**ALIASES, 'brand english': 3, 'brand arabic': 4}
         for field, name in EXPORT_FIELDS.items():
@@ -111,12 +117,20 @@ class FlexibleSource(Source):
                     if matches and len(matches[-1].columns) >= 5 and cells[0].row > matches[-1].row + 4:
                         break
                     values = [c.value for c in cells]
+                    if normalized(values[0]) in {'example', 'examples', 'sample', 'sample data'}:
+                        continue
                     if not any(isinstance(v,str) and any(c.isalpha() for c in v) for v in values):
                         continue
                     if any('dropdown' in normalized(v).replace(' ','') or normalized(v) in {'brick title', 'unitofmeasure english'} for v in values) and not any(normalized(v) in {'barcode','gtin','ean'} for v in values):
                         continue
                     mapped = headers(values, cells[0].row, header_minimum, header_lead)
+                    # A product's type can look like a standalone GTIN header.
+                    barcode = mapped.columns.get(1)
+                    if (barcode and len(mapped.columns) == 1 and normalized(values[barcode-1]) == 'gtin'
+                            and any(re.fullmatch(r'[0-9]{8,14}', text(v)) for v in values)):
+                        continue
                     if (len(mapped.columns) >= 2 and ({1, 3, 5, 13} & mapped.columns.keys())
+                            or {2, 10, 12} <= mapped.columns.keys()
                             or 1 in mapped.columns
                             or sum(normalized(v) in AMBIGUOUS for v in values) >= 2):
                         matches.append(mapped)
@@ -157,6 +171,12 @@ class FlexibleSource(Source):
             self.width = max((c.column for cells in self.sheet for c in cells if c.value is not None), default=1)
             labels = [self.sheet.cell(mapped.row, col).value for col in range(1, self.width+1)]
             if routing:
+                barcode = mapped.columns.get(1)
+                if not ({1, 3, 5, 13} & mapped.columns.keys()) and {2, 10, 12} <= mapped.columns.keys():
+                    mapped.problems[1] = 'Product type, unit and GPC found. Confirm the barcode column or its absence.'
+                if barcode and any(normalized(self.values_sheet.cell(r, barcode).value)
+                                   in {'gtin', 'gln'} for r in rows):
+                    mapped.problems[1] = 'Barcode column contains product type labels. Confirm the barcode mapping.'
                 possible=[c for c,v in enumerate(labels,1) if normalized(v) in APPROVED[1] | {'barcode','ean','bar code','upc','ean13','ean 13','gtin 13','gtin14','gtin 14'}]
                 if len(possible)>1:
                     mapped.problems[1]=f'Ambiguous Barcode/GTIN columns {possible}; confirm before routing'

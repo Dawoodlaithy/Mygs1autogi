@@ -8,7 +8,7 @@ import unittest
 from openpyxl import Workbook, load_workbook
 
 from converter.config import SOURCE_HEADERS
-from converter.flexible import FlexibleSource, SheetChoice
+from converter.flexible import FlexibleSource, MappingChoice, SheetChoice
 from converter.mapping import detect, data_start
 from converter.modes.pharma import HEADERS
 
@@ -24,6 +24,32 @@ def folder():
 
 
 class FlexibleStartRows(unittest.TestCase):
+    def test_abbreviated_invoice_headers(self):
+        with folder() as root:
+            book = Workbook()
+            sheet = book.active
+            sheet.append(['Mandatory?', 'Barocode', 'Type', 'Brand En', 'Brand arabi',
+                          'Func En', 'Fync Ara', 'Variant En', 'Variant Aran', 'Net',
+                          'UOM', 'Tam', 'GPC', 'No', 'No', 'No'])
+            sheet.append(['Examples', 6221234567891, 'GTIN'])
+            codes = [8721103729712, 8721103728302, 8721103318671, 8710163251530]
+            for code in codes:
+                sheet.append([None, code, 'GTIN', 'Philips', None, 'LED', None,
+                              None, None, 1, 'Piece', 'Egypt', 'Built-in Lighting'])
+            path = root / 'invoice.xlsx'
+            book.save(path)
+            source = FlexibleSource(path, routing=True)
+            try:
+                self.assertEqual((source.header_row, source.start), (1, 3))
+                self.assertEqual(source.columns[1:13], list(range(2, 14)))
+                self.assertEqual([p.values[1] for p in source.products], list(map(str, codes)))
+            finally:
+                source.close()
+            sheet['B1'], sheet['C1'] = 'Unknown', 'GTIN'
+            book.save(path)
+            with self.assertRaisesRegex(MappingChoice, 'product type labels'):
+                FlexibleSource(path, routing=True)
+
     def test_customer_exports_skip_headers_and_use_row_level_fallbacks(self):
         with folder() as root:
             for repeats in (1, 5):

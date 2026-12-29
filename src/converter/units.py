@@ -8,7 +8,7 @@ from .mapping import normalized
 ALIASES = {"mg": "milligram", "g": "gram", "kg": "kilogram", "ml": "millilitre", "l": "litre",
            "meter": "metre", "liter": "litre", "milliliter": "millilitre", "kiloliter": "kilolitre",
            "box": "base box", "pcs": "piece", "pieces": "piece", "inch": "inches",
-           "غرام": "gram"}
+           "غرام": "gram", "جرام": "gram"}
 
 
 @dataclass(frozen=True)

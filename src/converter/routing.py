@@ -31,7 +31,7 @@ from .modes import general, md_general, import_mode, pharma
 from .paths import create_run_folder, filename_component, require_ticket
 from .references import WORKFLOWS
 from .source import Product
-from .text import clean_gtin, normalize, text, trim, arabic_text, clean_descriptions, pack_arabic_text, brand_function_review
+from .text import clean_gtin, gtin_comparison_key, normalize, text, trim, arabic_text, clean_descriptions, pack_arabic_text, brand_function_review
 from .language import correct, english_fields, english_issues, script
 
 DESTINATIONS = ('MyGS1', 'GI', 'Import')
@@ -215,7 +215,7 @@ def description_duplicates(products):
     groups={GTIN:defaultdict(list), ENGLISH:defaultdict(list), ARABIC:defaultdict(list)}
     for p in products:
         values=p.values
-        if text(values[1]): groups[GTIN][text(values[1])].append(p.row)
+        if text(values[1]): groups[GTIN][gtin_comparison_key(values[1])].append(p.row)
         for issue,b,f,v,english in ((ENGLISH,3,5,7,True),(ARABIC,4,6,8,False)):
             if any(general.blank(values[i]) for i in (b,f,9,10)): continue
             key=(name_key(text(values[b]),english),name_key(text(values[f]),english),name_key(text(values[v]),english),
@@ -264,6 +264,7 @@ def prepare_products(source, profile, product_family):
 def identical_duplicates(inputs):
     """Find retained rows and informational copies in input order."""
     retained = defaultdict(dict)
+    original_gtins = {}
     copies = defaultdict(dict)
     confirmed = defaultdict(dict)
     for path, source, extras in inputs:
@@ -279,11 +280,13 @@ def identical_duplicates(inputs):
             signature = (tuple(trim(value) for value in fields), row in source.quantity_reviews)
             identity = (path, source.sheet.title, row)
             business_issues = source_issues(None if generated_feedback else product.values[0], True)
-            original, original_issues = retained[gtin].setdefault(signature, (identity, business_issues))
+            key = gtin_comparison_key(gtin)
+            original_gtins.setdefault(key, gtin)
+            original, original_issues = retained[key].setdefault(signature, (identity, business_issues))
             if original != identity:
                 copies[path][row] = (original, (gtin, *fields))
                 confirmed[original[0]].setdefault(original[2], set(original_issues)).update(business_issues)
-    conflicts = {gtin for gtin, versions in retained.items()
+    conflicts = {original_gtins[key] for key, versions in retained.items()
                  if len({identity[0] for identity, _ in versions.values()}) > 1}
     return copies, confirmed, conflicts
 
@@ -487,7 +490,8 @@ def process_source(path, options, product_family, source, profile, before, confi
     if standalone:
         extras = prepare_products(source, profile, product_family)
         duplicate_plan = identical_duplicates([(path, source, extras)])
-    copies, confirmed, batch_duplicate_gtins = duplicate_plan
+    copies, confirmed, conflicts = duplicate_plan
+    batch_duplicate_gtins = {gtin_comparison_key(value) for value in conflicts}
     duplicate_rows = copies.get(path, {})
     retained_issues = confirmed.get(path, {})
     products = [Product(p.row, list(p.values)) for p in source.products if p.row not in duplicate_rows]
@@ -600,7 +604,7 @@ def process_source(path, options, product_family, source, profile, before, confi
             language=english_issues(generated[p.row],GI_COLUMNS,
                                     ignore=('arabic_name',) if source_components else ())
             found.extend(language);messages.extend('Generated: '+message for message in language.values())
-        if not effective_exception and text(p.values[1]) in batch_duplicate_gtins:
+        if not effective_exception and gtin_comparison_key(p.values[1]) in batch_duplicate_gtins:
             found.append('Duplicate GTINs')
             messages.append('GTIN also occurs in another selected input workbook.')
         issues[p.row]=list(dict.fromkeys(found));details[p.row]=messages

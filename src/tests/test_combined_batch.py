@@ -17,6 +17,21 @@ from test_mygs1_review import TemporaryDirectory
 
 
 class CombinedBatchTests(unittest.TestCase):
+    def test_padded_duplicate_gtins(self):
+        for across_files in (False, True):
+            with self.subTest(across_files=across_files), TemporaryDirectory() as root:
+                files, options = self.fixtures(root, conflicting=True)
+                selected = files if across_files else files[:1]
+                for path, cell, value in [(files[0], 'B3', 6970341685027),
+                                          (selected[-1], 'B3' if across_files else 'B2', '06970341685027')]:
+                    book = load_workbook(path)
+                    book.active[cell] = value
+                    book.save(path)
+                    book.close()
+                result = self.collect(selected, options)
+                self.assertEqual(result.category_counts['Duplicate GTINs'], 2)
+                self.assertEqual(result.gi_count, 2 if across_files else 0)
+
     def test_cancel_during_product_processing(self):
         from queue import Queue
         from threading import Event, Lock

@@ -3,6 +3,8 @@ from collections import defaultdict
 import unicodedata
 import re
 
+from .text import gtin_comparison_key
+
 GTIN = "Duplicate GTIN"
 ENGLISH = "Duplicate English Name"
 ARABIC = "Duplicate Arabic Name"
@@ -38,7 +40,7 @@ def duplicate_groups(products, generated):
     groups = {issue: defaultdict(list) for issue in (GTIN, ENGLISH, ARABIC)}
     for product in products:
         values = generated[product.row]
-        for issue, key in ((GTIN, values[0]), (ENGLISH, name_key(values[5], english=True)),
+        for issue, key in ((GTIN, gtin_comparison_key(values[0])), (ENGLISH, name_key(values[5], english=True)),
                            (ARABIC, name_key(values[6]))):
             if key:
                 groups[issue][key].append(product.row)

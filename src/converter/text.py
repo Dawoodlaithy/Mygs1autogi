@@ -208,6 +208,12 @@ def clean_gtin(value, number_format='General'):
     return identifier(value, number_format)
 
 
+def gtin_comparison_key(value):
+    """Compare cleaned GTINs without changing the original export value."""
+    value = text(value)
+    return value.zfill(14) if value.isdigit() else value
+
+
 def example_gtin(value, number_format='General'):
     """The designated template example is never a business product."""
     try:

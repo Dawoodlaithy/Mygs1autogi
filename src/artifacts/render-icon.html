@@ -1,0 +1,16 @@
+﻿<body><script>
+const i=1;
+let id='g'+i
+let arrows='<path d="M20 24H70L60 14M'+(i?'68':'45')+' 72H20L30 82" stroke="white" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+let bars='<path fill="white" d="M16 34h5v28h-5zM25 34h3v28h-3zM32 34h8v28h-8zM44 34h4v28h-4zM52 34h3v28h-3zM59 34h7v28h-7zM70 34h3v28h-3zM77 34h4v28h-4z"/>'
+let check='<g transform="'+(i?'translate(31 29) scale(.70)':'')+'"><circle cx="73" cy="73" r="23" fill="#00bb88"/><path d="M61 73l8 8 16-17" stroke="white" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+let svg='<svg xmlns="http://www.w3.org/2000/svg" width="164" height="164" viewBox="0 0 100 100"><defs><linearGradient id="'+id+'" x2=".6" y2="1"><stop stop-color="#2787ff"/><stop offset="1" stop-color="'+(i?'#5032c4':'#093397')+'"/></linearGradient></defs><rect x="2" y="2" width="94" height="94" rx="21" fill="url(#'+id+')"/>'+bars+arrows+check+'</svg>'
+
+const img=new Image();
+img.onload=()=>{for(const size of [16,20,24,32,40,48,64,96,128,256]){
+const c=document.createElement('canvas'); c.width=c.height=size;
+c.getContext('2d').drawImage(img,0,0,size,size);
+document.body.appendChild(document.createElement('p')).textContent=c.toDataURL()
+}}
+img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replaceAll('164','256'))
+</script>

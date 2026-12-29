@@ -1,0 +1,681 @@
+{
+  "timings": {
+    "input_seconds": 0.009084,
+    "routing_seconds": 0.000174,
+    "references_seconds": 5.345162,
+    "validation_seconds": 0.102813,
+    "export_seconds": 0.085225,
+    "reconciliation_seconds": 0.002751
+  },
+  "reference_cache_hits": {
+    "GI": false
+  },
+  "workflow": "general",
+  "input_path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\Products-with-Barcode -E.Invoice- 27-12-2026.xlsx",
+  "selected_sheet": "Sheet2",
+  "header_row": 1,
+  "first_product_row": 3,
+  "field_mapping": {
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "UOM",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barocode",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand En",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand arabi",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Func En",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Fync Ara",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant En",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Aran",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Tam",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "908f28833f2d0ac4a0aadd6067ad30e02dba82f7bf3c401cfed18cb2ec2ca732",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\Products-with-Barcode -E.Invoice- 27-12-2026.xlsx",
+      "Sheet2",
+      3
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\Products-with-Barcode -E.Invoice- 27-12-2026.xlsx",
+      "Sheet2",
+      4
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\Products-with-Barcode -E.Invoice- 27-12-2026.xlsx",
+      "Sheet2",
+      5
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\Products-with-Barcode -E.Invoice- 27-12-2026.xlsx",
+      "Sheet2",
+      6
+    ]
+  ],
+  "destinations": {
+    "3": "GI",
+    "4": "GI",
+    "5": "GI",
+    "6": "GI"
+  },
+  "ready_source_rows": {
+    "GI": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "rejected_source_rows": [],
+  "row_issues": {
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+  },
+  "details": {
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": []
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Sheet2",
+      "row": 3,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 3,
+      "field": "GPC",
+      "source_value": "Built-in Lighting",
+      "original": "Built-in Lighting",
+      "english": "Built-in Lighting",
+      "arabic": "",
+      "code": "10008402",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 21.212121212121218,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Built-in Lighting",
+          "code": "10008402",
+          "score": 100.0
+        },
+        {
+          "english": "Plug-in Lighting",
+          "code": "10008405",
+          "score": 78.79
+        },
+        {
+          "english": "Skin Lightening",
+          "code": "10000486",
+          "score": 68.75
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 3,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 4,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 4,
+      "field": "GPC",
+      "source_value": "Built-in Lighting",
+      "original": "Built-in Lighting",
+      "english": "Built-in Lighting",
+      "arabic": "",
+      "code": "10008402",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 21.212121212121218,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Built-in Lighting",
+          "code": "10008402",
+          "score": 100.0
+        },
+        {
+          "english": "Plug-in Lighting",
+          "code": "10008405",
+          "score": 78.79
+        },
+        {
+          "english": "Skin Lightening",
+          "code": "10000486",
+          "score": 68.75
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 4,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 5,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 5,
+      "field": "GPC",
+      "source_value": "Built-in Lighting",
+      "original": "Built-in Lighting",
+      "english": "Built-in Lighting",
+      "arabic": "",
+      "code": "10008402",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 21.212121212121218,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Built-in Lighting",
+          "code": "10008402",
+          "score": 100.0
+        },
+        {
+          "english": "Plug-in Lighting",
+          "code": "10008405",
+          "score": 78.79
+        },
+        {
+          "english": "Skin Lightening",
+          "code": "10000486",
+          "score": 68.75
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 5,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 6,
+      "field": "Unit Of Measures",
+      "source_value": "Piece",
+      "original": "Piece",
+      "english": "Piece",
+      "arabic": "قطعه",
+      "code": "H87",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 33.33333333333333,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Piece",
+          "code": "H87",
+          "score": 100.0
+        },
+        {
+          "english": "Peck",
+          "code": "G23",
+          "score": 66.67
+        },
+        {
+          "english": "Picolitre",
+          "code": "Q33",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 6,
+      "field": "GPC",
+      "source_value": "Hanging Lighting",
+      "original": "Hanging Lighting",
+      "english": "Hanging Lighting",
+      "arabic": "",
+      "code": "10008404",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 24.324324324324323,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Hanging Lighting",
+          "code": "10008404",
+          "score": 100.0
+        },
+        {
+          "english": "Freestanding Lighting",
+          "code": "10005641",
+          "score": 75.68
+        },
+        {
+          "english": "Plug-in Lighting",
+          "code": "10008405",
+          "score": 75.0
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Sheet2",
+      "row": 6,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    }
+  ],
+  "original_source_values": {
+    "3": [
+      null,
+      8721103729712,
+      "GTIN",
+      "Philips ",
+      "فيليبس",
+      "RC199V LED37/840 PSD W60L60 UE",
+      "وحدات انارة 4442578",
+      null,
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Built-in Lighting",
+      null,
+      null,
+      null
+    ],
+    "4": [
+      null,
+      8721103728302,
+      "GTIN",
+      "Philips ",
+      "فيليبس",
+      "DN393B LED26/840 P20PSD D200 WH GMG2HE",
+      "وحدات انارة 4442579",
+      null,
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Built-in Lighting",
+      null,
+      null,
+      null
+    ],
+    "5": [
+      null,
+      8721103318671,
+      "GTIN",
+      "Philips ",
+      "فيليبس",
+      "DN058C LED13/840 220-240V L150 SQ",
+      "وحدات انارة 4442580",
+      null,
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Built-in Lighting",
+      null,
+      null,
+      null
+    ],
+    "6": [
+      null,
+      8710163251530,
+      "GTIN",
+      "Philips ",
+      "فيليبس",
+      "BY239P LED195/CW PSU GM G2",
+      "وحدات انارة 4442581",
+      null,
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Hanging Lighting",
+      null,
+      null,
+      null
+    ]
+  },
+  "company_id": "69640",
+  "source_product_count": 4,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 4,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 4,
+    "Import": 0
+  },
+  "unique_rejected_count": 0,
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\invoice-check\\117656\\Products-with-Barcode -E.Invoic_a69e06b4_20261228_191409\\GI_Ready_4_117656.xlsx"
+  },
+  "issue_files": {},
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {}
+}
