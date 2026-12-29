@@ -1119,7 +1119,17 @@ class ConverterApp:
 
 
 def launch(input_dir, options):
+    if sys.platform == 'win32':
+        from ctypes import windll
+        windll.shell32.SetCurrentProcessExplicitAppUserModelID('MyGS1.Converter.Desktop')
     root, error = create_desktop_root()
+    if sys.platform == 'win32':
+        try:
+            icon = str(Path(__file__).with_name('gs1-egypt-scan.ico'))
+            root.iconbitmap(default=icon)
+            root.iconbitmap(icon)
+        except tk.TclError as exc:
+            print(f'Could not load MyGS1 icon: {exc}', file=sys.stderr)
     ConverterApp(root, input_dir, options, drop_initialization_error=error)
     root.mainloop()
     return 0

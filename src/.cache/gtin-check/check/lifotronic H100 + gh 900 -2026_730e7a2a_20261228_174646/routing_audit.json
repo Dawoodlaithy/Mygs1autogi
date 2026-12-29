@@ -1,0 +1,920 @@
+{
+  "timings": {
+    "input_seconds": 0.185989,
+    "routing_seconds": 0.000342,
+    "references_seconds": 0.00043,
+    "validation_seconds": 0.01066,
+    "export_seconds": 0.452264,
+    "reconciliation_seconds": 0.017005
+  },
+  "reference_cache_hits": {
+    "GI": false
+  },
+  "workflow": "general",
+  "input_path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+  "selected_sheet": "Barcodes",
+  "header_row": 1,
+  "first_product_row": 5,
+  "field_mapping": {
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "b2a817b5b41328319e8a1ba244ea87078a53b62197b36d9e4f9b0a827b55a713",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": null,
+    "GI": null,
+    "Import": null
+  },
+  "configuration_errors": {
+    "GI": "general GI reference template is not configured or does not exist: select a destination template"
+  },
+  "record_identities": [
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      5
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      6
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      7
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      8
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      9
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      10
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      11
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      12
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      13
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      14
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      15
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      16
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      17
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      18
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      19
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      20
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      21
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      22
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      23
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      24
+    ],
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\lifotronic H100 + gh 900 -2026 GTIN Updated.xlsx",
+      "Barcodes",
+      25
+    ]
+  ],
+  "destinations": {
+    "5": "GI",
+    "6": "GI",
+    "7": "GI",
+    "8": "GI",
+    "9": "GI",
+    "10": "GI",
+    "11": "GI",
+    "12": "GI",
+    "13": "GI",
+    "14": "GI",
+    "15": "GI",
+    "16": "GI",
+    "17": "GI",
+    "18": "GI",
+    "19": "GI",
+    "20": "GI",
+    "21": "GI",
+    "22": "GI",
+    "23": "GI",
+    "24": "GI",
+    "25": "GI"
+  },
+  "ready_source_rows": {},
+  "rejected_source_rows": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "row_issues": {
+    "5": [
+      "Configuration Review",
+      "GPC Review",
+      "Duplicate GTINs"
+    ],
+    "6": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "7": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "8": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "9": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "10": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "11": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "12": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "13": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "14": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "15": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "16": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "17": [
+      "Brand Functional Review",
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "18": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "19": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "20": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "21": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "22": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "23": [
+      "Configuration Review",
+      "GPC Review",
+      "Duplicate GTINs"
+    ],
+    "24": [
+      "Configuration Review",
+      "GPC Review"
+    ],
+    "25": [
+      "Configuration Review",
+      "GPC Review"
+    ]
+  },
+  "details": {
+    "5": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode.",
+      "Duplicate GTIN"
+    ],
+    "6": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "7": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "8": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "9": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "10": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "11": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "12": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "13": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "14": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "15": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "16": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "17": [
+      "Possible repeated brand in Functional Name or Variant requires review.",
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "18": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "19": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "20": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "21": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "22": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "23": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode.",
+      "Duplicate GTIN"
+    ],
+    "24": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ],
+    "25": [
+      "general GI reference template is not configured or does not exist: select a destination template",
+      "No compatible reference values are configured for this product family.",
+      "GI requires numeric Company IDs separated by commas, or a numeric source filename; Ticket ID is never used.",
+      "GI category_code requires an accepted exact BrickCode."
+    ]
+  },
+  "reference_value_mappings": [],
+  "original_source_values": {
+    "5": [
+      null,
+      6970341685027,
+      "GTIN",
+      "lifotronic Hemoglobin Analyz+D5:D22er(HPLC)",
+      "جهاز السكر التراكمي (اتش 100)",
+      "Automated Hemoglobin Analyzer for HbA1c and β-Thalassemia Testing",
+      "جهاز تحليل الهيموجلوبين والسكر التراكمي والثلاسيميا",
+      "0120225",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      "H8R7029P",
+      "https://mygs1.gs1eg.org/assets/Strawberry_Jam-78d790308007f8cdeabc082f025ef6d8.jpg",
+      "active"
+    ],
+    "6": [
+      null,
+      "06975984060385",
+      "GTIN",
+      "Eluent A 400",
+      "  المحلول المرحل أ(400 ملل) ",
+      "HPLC Hemoglobin Separation Reagent A",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200501",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "7": [
+      null,
+      "06975984060392",
+      "GTIN",
+      "Eluent A 800",
+      "  المحلول المرحل أ(800 ملل) ",
+      "HPLC Hemoglobin Separation Reagent A",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200502",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "8": [
+      null,
+      6975984060408,
+      "GTIN",
+      "Eluent A 1600",
+      "  المحلول المرحل أ(1600 ملل) ",
+      "HPLC Hemoglobin Separation Reagent A",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200509",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "9": [
+      null,
+      "06975984060415",
+      "GTIN",
+      "Eluent B 400",
+      "المحلول المرحل ب(400 ملل)",
+      "HPLC Hemoglobin Separation Reagent B",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200503",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "10": [
+      null,
+      6975984060422,
+      "GTIN",
+      "Eluent B 800",
+      "المحلول المرحل ب(800 ملل)",
+      "HPLC Hemoglobin Separation Reagent B",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200504",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "11": [
+      null,
+      "06975984060439",
+      "GTIN",
+      "Eluent C 400",
+      "المحلول المرحل  س(400 ملل)",
+      "HPLC Hemoglobin Separation Reagent C",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200505",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "12": [
+      null,
+      "06975984060446",
+      "GTIN",
+      "Eluent C 800",
+      "المحلول المرحل  س(800 ملل) ",
+      "HPLC Hemoglobin Separation Reagent C",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200506",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "13": [
+      null,
+      "06975984060453",
+      "GTIN",
+      "Eluent D 400",
+      "المحلول المرحل د (400 ملل)",
+      "HPLC Hemoglobin Separation Reagent D",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200507",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "14": [
+      null,
+      6975984060460,
+      "GTIN",
+      "Eluent D 800",
+      "المحلول المرحل د(800 ملل)",
+      "HPLC Hemoglobin Separation Reagent D",
+      "محاليل فصل مكونات الهيموجلوبين كروماتوجرافيًا",
+      "0320200508",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "15": [
+      null,
+      "06975984060477",
+      "GTIN",
+      "Hemolytic Agent L 2500",
+      "معامل التحلل الدموي ل(2500 ملل)",
+      "Red Blood Cell Lysis Reagent",
+      "محلول تحلل كريات الدم الحمراء لتحرير الهيموجلوبين",
+      "0320200401",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "16": [
+      null,
+      6975984060484,
+      "GTIN",
+      "Hemolytic Agent L 5000",
+      "معامل التحلل الدموي ل(5000 ملل)",
+      "Red Blood Cell Lysis Reagent",
+      "محلول تحلل كريات الدم الحمراء لتحرير الهيموجلوبين",
+      "0320200402",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "17": [
+      null,
+      6975984061986,
+      "GTIN",
+      "HbA1c calibrator",
+      "معاير الهيموغلوبين السكري",
+      "HbA1c Calibration Material",
+      "مادة معايرة القياسات",
+      "0320200201",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "18": [
+      null,
+      6975984062044,
+      "GTIN",
+      "HbA1c control material",
+      "كنترول  الهيموغلوبين السكري",
+      "HbA1c Quality Control Material",
+      "مادة ضبط الجودة والتحقق من أداء التحليل ",
+      "0320200301",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "19": [
+      null,
+      6975984062082,
+      "GTIN",
+      "THALASSAEMIA & HbA1c Calibrator (HPLC)",
+      "معاير الثلاسيميا و  الهيموغلوبين السكري",
+      "HbA1c, HbA2 and HbF Calibration Material",
+      "مادة معايرة القياسات الثلاسيميا",
+      "0320200601",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "20": [
+      null,
+      "06975984062129",
+      "GTIN",
+      "THALASSAEMIA & HbA1c control material",
+      "كنترول الثلاسيميا و  الهيموغلوبين السكري",
+      "HbA1c, HbA2 and HbF Quality Control Material",
+      "مادة ضبط الجودة والتحقق من أداء التحليل للثلاسيميا",
+      "0320200701",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "21": [
+      null,
+      "06975984060750",
+      "GTIN",
+      "Probe Rinse Solution",
+      "محلول شطف البروب(5 ملل)",
+      "Sample Probe and Fluidic System Cleaning Solution",
+      "محلول تنظيف إبرة سحب العينات ومسارات السوائل",
+      "0320201207",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "22": [
+      null,
+      "06975984062181",
+      "GTIN",
+      "Chromatographic Column (HPLC)",
+      "عمود كروماتوغرافي",
+      "HPLC Ion-Exchange Hemoglobin Separation Column",
+      "عمود فصل مكونات الهيموجلوبين بالتبادل الأيوني",
+      "0320214",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "23": [
+      null,
+      "06970341685027",
+      "GTIN",
+      "Hemoglobin Analyzer(HPLC)",
+      "جهاز السكر التراكمي جى اتش 900",
+      "Automated HPLC Hemoglobin Analyzer",
+      "جهاز تحليل الهيموجلوبين الآلي بتقنية الكروماتوجرافيا السائلة عالية الأداء",
+      "0120210",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "24": [
+      null,
+      6970341680497,
+      "GTIN",
+      "HBA1C L  HPLC GH900-PLUS CHROMATOGRAPHIC COLUMU",
+      "عمود كروماتوغرافي",
+      "HPLC Column for HbA1c Separation",
+      "عمود فصل كروماتوجرافي لقياس الهيموجلوبين السكري (السكر التراكمي)",
+      "0320205",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ],
+    "25": [
+      null,
+      6970341680077,
+      "GTIN",
+      "HBA1C L REAGENT KITS  HPLC  100 T",
+      "محاليل 100 اختبار ",
+      "HbA1c Quantitative Determination Reagent Kit (HPLC)",
+      "مجموعة كواشف للقياس الكمي للهيموجلوبين السكري (السكر التراكمي) بتقنية الكروماتوجرافيا السائلة عالية الأداء – 100 اختبار",
+      "0320201001",
+      null,
+      1,
+      "Piece",
+      "Egypt",
+      "Medical Devices",
+      null,
+      null,
+      null
+    ]
+  },
+  "company_id": null,
+  "source_product_count": 21,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 21,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 0,
+    "Import": 0
+  },
+  "unique_rejected_count": 21,
+  "outputs": {},
+  "issue_files": {
+    "Brand Functional Review_GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gtin-check\\check\\lifotronic H100 + gh 900 -2026_730e7a2a_20261228_174646\\Brand Functional Review_GI_1_check.xlsx",
+    "Configuration Review_GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gtin-check\\check\\lifotronic H100 + gh 900 -2026_730e7a2a_20261228_174646\\Configuration Review_GI_21_check.xlsx",
+    "Duplicate GTINs_GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gtin-check\\check\\lifotronic H100 + gh 900 -2026_730e7a2a_20261228_174646\\Duplicate GTINs_GI_2_check.xlsx",
+    "GPC Review_GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\gtin-check\\check\\lifotronic H100 + gh 900 -2026_730e7a2a_20261228_174646\\GPC Review_GI_21_check.xlsx"
+  },
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {}
+}

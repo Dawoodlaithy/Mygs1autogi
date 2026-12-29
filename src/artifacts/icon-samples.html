@@ -1,0 +1,15 @@
+﻿<!doctype html><meta charset="utf-8"><title>MyGS1 • Icon samples</title>
+<style>body{background:#eef2f7;color:#152544;font:16px "Segoe UI";max-width:980px;margin:6% auto;padding:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}article{text-align:center;background:white;border-radius:18px;overflow:hidden;padding-top:35px}h2{font-size:18px;margin:24px 0}footer{background:#242123;padding:10px}span{display:inline-grid;place-items:center;border-radius:6px;background:#383437;width:48px;height:46px;border-bottom:3px solid #81ceff}footer svg{width:24px;height:24px}p{color:#556480;margin-bottom:32px}</style>
+<h1>MyGS1 Converter</h1><p>Compare the full icons with their 24 px Windows taskbar previews below.</p><main></main>
+<script>
+const bars='<path fill="white" d="M15 23h5v47h-5zM24 23h3v47h-3zM31 23h8v47h-8zM43 23h4v47h-4zM51 23h3v47h-3zM58 23h7v47h-7zM69 23h3v47h-3zM76 23h5v47h-5z"/>'
+const check='<circle cx="72" cy="71" r="23" fill="#00bd88"/><path d="M60 71l8 8 16-17" stroke="white" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+for(const [name,a,b,mark] of [
+['A · Barcode check','#2787ff','#093397',bars+check],
+['B · Spreadsheet','#14b891','#025245','<rect x="18" y="15" width="60" height="65" rx="7" fill="white"/><path stroke="#098568" stroke-width="5" d="M18 34h60M18 50h60M18 66h60M39 34v46M59 34v46"/>'+check],
+['C · Convert','#9262ff','#4532bb','<path d="M18 33h57L59 17M78 63H21l16 16" fill="none" stroke="white" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>'],
+['D · Scan','#23344e','#071022',bars+'<path stroke="#ff9037" stroke-width="9" stroke-linecap="round" d="M10 48h76"/>']]){
+const id=name[0],icon='<svg width="112" height="112" viewBox="0 0 96 96"><defs><linearGradient id="'+id+'" x2=".6" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect x="2" y="2" width="92" height="92" rx="21" fill="url(#'+id+')"/>'+mark+'</svg>'
+document.querySelector('main').insertAdjacentHTML('beforeend','<article>'+icon+'<h2>'+name+'</h2><footer><span>'+icon.replaceAll('id="'+id+'"','id="'+id+'small"').replace('#'+id+')','#'+id+'small)')+'</span></footer></article>')
+}
+</script>

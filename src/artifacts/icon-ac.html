@@ -1,0 +1,10 @@
+﻿<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#edf2fa;font:16px Segoe UI;color:#152544;text-align:center}main{display:flex;justify-content:center;gap:20px}article{background:white;width:310px;border-radius:20px;overflow:hidden;padding-top:24px}h1{font-size:24px;margin:20px}footer{background:#242123;padding:9px}span{display:inline-grid;place-items:center;background:#383437;width:46px;height:44px;border-radius:6px;border-bottom:3px solid #81ceff}footer svg{width:24px;height:24px}p{font-weight:600;margin:12px 0 18px}</style><h1>MyGS1 Converter</h1><main></main><script>
+for(let i of [0,1]){
+let id='g'+i
+let arrows='<path d="M20 24H70L60 14M'+(i?'68':'45')+' 72H20L30 82" stroke="white" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+let bars='<path fill="white" d="M16 34h5v28h-5zM25 34h3v28h-3zM32 34h8v28h-8zM44 34h4v28h-4zM52 34h3v28h-3zM59 34h7v28h-7zM70 34h3v28h-3zM77 34h4v28h-4z"/>'
+let check='<g transform="'+(i?'translate(31 29) scale(.70)':'')+'"><circle cx="73" cy="73" r="23" fill="#00bb88"/><path d="M61 73l8 8 16-17" stroke="white" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'
+let svg='<svg xmlns="http://www.w3.org/2000/svg" width="164" height="164" viewBox="0 0 100 100"><defs><linearGradient id="'+id+'" x2=".6" y2="1"><stop stop-color="#2787ff"/><stop offset="1" stop-color="'+(i?'#5032c4':'#093397')+'"/></linearGradient></defs><rect x="2" y="2" width="94" height="94" rx="21" fill="url(#'+id+')"/>'+bars+arrows+check+'</svg>'
+document.querySelector('main').insertAdjacentHTML('beforeend','<article>'+svg+'<p>'+(i?'2 · Blue and violet':'1 · Classic blue')+'</p><footer><span>'+svg.replaceAll(id,id+'s')+'</span></footer></article>')
+}
+</script>

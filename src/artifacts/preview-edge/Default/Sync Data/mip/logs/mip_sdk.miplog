@@ -1,0 +1,16 @@
+Info	2026-12-28 19:28:13.968	default_logger_delegate.cpp:238	msedge (48752)	"Logger initialized with default format:%level	%datetime{%Y-%M-%d %H:%m:%s.%g}	%fbase:%line	msedge (48752)	""%msg""	%func	%thread"	mipns::DefaultLoggerDelegate::InitHelper	51256
+Info	2026-12-28 19:28:13.968	default_logger_delegate.cpp:239	msedge (48752)	"Logger initialized with cached log format:%level	%msg"	mipns::DefaultLoggerDelegate::InitHelper	51256
+Info	2026-12-28 19:28:13.968	default_logger_delegate.cpp:240	msedge (48752)	"Log file:D:\pythonwork\MyGS1 Auto\Mygs1autogi\src\artifacts\preview-edge\Default\Sync Data\mip\logs\mip_sdk.miplog"	mipns::DefaultLoggerDelegate::InitHelper	51256
+Info	2026-12-28 19:28:13.968	default_logger_delegate.cpp:241	msedge (48752)	"Machine name: [LP-DATA-DAWOOD], User name: [AhmedEl-Laithy]"	mipns::DefaultLoggerDelegate::InitHelper	51256
+Warning	2026-12-28 19:28:13.970	diagnostic_factory.cpp:365	msedge (48752)	"CreateEventContextInternal: Provided Cloud type is invalid - using the default cloud and databoundary"	mipns::CreateEventContextInternal	51256
+Info	2026-12-28 19:28:13.970	mip_core_context_impl.cpp:187	msedge (48752)	"Loading context for application: [Microsoft Edge (stable) (RustyMIP=1)], Application version: [159.0.4402.55], Application ID: [ecd6b820-32c2-49b6-98a6-444530e5a77a], Process name: [msedge], MIP SDK version: [1.19.0], Path: [D:\pythonwork\MyGS1 Auto\Mygs1autogi\src\artifacts\preview-edge\Default\Sync Data\mip]"	mipns::MipCoreContextImpl::MipCoreContextImpl	51256
+Warning	2026-12-28 19:28:13.975	protection_profile_impl_cc.cpp:99	msedge (48752)	"Deprecated API call - please provide the auth delegate when creating the protection engine instead"	MIP_CC_CreateProtectionProfileSettings	51256
+Info	2026-12-28 19:28:13.977	protection_profile_impl.cpp:67	msedge (48752)	"Starting API call: protection_profile_pre_initialize"	mipns::PreInitializeProtection	51256
+Info	2026-12-28 19:28:13.977	protection_profile_impl.cpp:60	msedge (48752)	"Loading protection profile. EUL caching state: [1]"	mipns::PreInitializeProtection(const ProtectionProfile::Settings &)::(lambda)::operator()	51256
+Info	2026-12-28 19:28:13.977	protection_profile_impl.cpp:67	msedge (48752)	"Ended API call: protection_profile_pre_initialize"	mipns::PreInitializeProtection	51256
+Info	2026-12-28 19:28:13.977	protection_profile_impl.cpp:184	msedge (48752)	"Starting API call: protection_profile_load"	mipns::ProtectionProfile::Load	51256
+Info	2026-12-28 19:28:13.991	storage_manager.cpp:89	msedge (48752)	"StorageManager configured to use in-memory caching."	mipns::StorageManager::StorageManager	51256
+Info	2026-12-28 19:28:13.991	storage_manager.cpp:98	msedge (48752)	"Protection storage path: :memory:"	mipns::StorageManager::StorageManager	51256
+Info	2026-12-28 19:28:13.991	protection_profile_impl.cpp:210	msedge (48752)	"Protection API configured to use default HttpDelegate"	mipns::ProtectionProfileImpl::ProtectionProfileImpl	51256
+Info	2026-12-28 19:28:13.991	protection_profile_impl.cpp:216	msedge (48752)	"Protection API configured to use default TaskDispatcherDelegate"	mipns::ProtectionProfileImpl::ProtectionProfileImpl	51256
+Info	2026-12-28 19:28:13.991	protection_profile_impl.cpp:184	msedge (48752)	"Ended API call: protection_profile_load"	mipns::ProtectionProfile::Load	51256

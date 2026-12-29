@@ -17,7 +17,7 @@ from .flexible import FlexibleSource
 from .modes.general import template_book
 from .paths import filename_component, require_ticket
 from .source import SourceError
-from .text import clean_gtin, text, normalize
+from .text import clean_gtin, gtin_comparison_key, text, normalize
 
 
 def issue_sheet_name(issue, count, used):
@@ -37,7 +37,7 @@ def gtin_key(value):
     value = clean_gtin(value)
     if not value or not value.isdigit() or len(value) > 14:
         raise ValueError(f'Invalid GTK matching key: {value!r}')
-    return value.zfill(14)
+    return gtin_comparison_key(value)
 
 
 def _messages(value):
