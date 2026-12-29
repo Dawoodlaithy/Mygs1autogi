@@ -580,9 +580,11 @@ def process_source(path, options, product_family, source, profile, before, confi
         if product_family=='pharma':row[17]=pharma.normalize_registration_date(row[17])
         records[p.row]=row
         if config and not config.error:
-            if dest=='GI':required=()
-            elif product_family=='pharma':required=config.layout.required
-            else:required=config.layout.required
+            if dest == 'GI':
+                # MD reports missing Variant English separately above.
+                required = (3, 5) if product_family == 'md' else ()  # English brand and function
+            else:
+                required = config.layout.required
             missing=[(pharma.HEADERS if product_family=='pharma' else SOURCE_HEADERS)[i] for i in required if general.blank(row[i]) and not (dest=='Import' and i==1)]
             if missing:found.append('Empty Cells');messages.append('Missing '+', '.join(missing))
             if product_family=='pharma' and dest!='GI':
@@ -657,7 +659,8 @@ def process_source(path, options, product_family, source, profile, before, confi
                         row[20]=trim(row[20]);row[21]=pack_arabic_text(row[21])
                 export_upload(target,issue_config,source,affected,returned,dest,diagnostics,audit,feedback=True,issue_label=label)
             else:
-                export_source_issue(target,source,affected,dest,issues,audit)
+                reasons = diagnostics if product_family == 'md' and dest == 'GI' and issue == 'Empty Cells' else issues
+                export_source_issue(target,source,affected,dest,reasons,audit)
             issue_files[f'{issue}_{dest}']=target
     verify_start = perf_counter()
     timings["export_seconds"] = round(verify_start - export_start, 6)
