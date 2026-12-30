@@ -111,7 +111,7 @@ def convert(path, options, template):
             values,unit,gpc,diagnostics=refs.resolve(p.values,source.sheet.title,p.row,upload=True,gpc_representation=representation)
             audit.extend(diagnostics)
             row=list(values)+[source.value(p.row,extra[f]) if extra[f] else None for f in pharma.EXTRA]
-            row[17] = pharma.normalize_registration_date(row[17])
+            row[17] = pharma.normalize_registration_date(row[17], source.book.epoch)
             row[21] = pack_arabic_text(row[21])
             records[p.row]=row
             found=list(source_issues(p.values[0],options.exception))

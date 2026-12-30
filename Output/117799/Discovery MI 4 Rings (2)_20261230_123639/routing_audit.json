@@ -1,0 +1,305 @@
+{
+  "timings": {
+    "input_seconds": 0.187291,
+    "routing_seconds": 0.000239,
+    "references_seconds": 6.515895,
+    "validation_seconds": 0.071733,
+    "export_seconds": 0.05625,
+    "reconciliation_seconds": 0.003428
+  },
+  "reference_cache_hits": {
+    "GI": false
+  },
+  "workflow": "md",
+  "input_path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\Discovery MI 4 Rings (2).xlsx",
+  "selected_sheet": "Barcodes",
+  "header_row": 1,
+  "first_product_row": 5,
+  "field_mapping": {
+    "Barcode": {
+      "column": 2,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": 3,
+      "source_header": "Type",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 4,
+      "source_header": "Brand Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": 5,
+      "source_header": "Brand Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 6,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": 7,
+      "source_header": "Functional Name Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 8,
+      "source_header": "Variant English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": 9,
+      "source_header": "Variant Arabic",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 10,
+      "source_header": "Net Content",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 11,
+      "source_header": "Unit Of Measures",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 12,
+      "source_header": "Target Market",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 13,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 14,
+      "source_header": "Sku Number",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": 15,
+      "source_header": "Image URL",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": 16,
+      "source_header": "Product Status",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "9d1fd263795da962a8f802427e9869e20c05d2a1c737ef5af688030f3679a38b",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\MD General Sheet.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import MD.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\Discovery MI 4 Rings (2).xlsx",
+      "Barcodes",
+      5
+    ]
+  ],
+  "destinations": {
+    "5": "GI"
+  },
+  "ready_source_rows": {
+    "GI": [
+      5
+    ]
+  },
+  "rejected_source_rows": [],
+  "row_issues": {
+    "5": []
+  },
+  "details": {
+    "5": []
+  },
+  "reference_value_mappings": [
+    {
+      "worksheet": "Barcodes",
+      "row": 5,
+      "field": "Unit Of Measures",
+      "source_value": "BOX",
+      "original": "BOX",
+      "english": "Base box",
+      "arabic": "صندوق مربع",
+      "code": "BB",
+      "method": "Alias",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Base box",
+          "code": "BB",
+          "score": 100.0
+        },
+        {
+          "english": "Book",
+          "code": "D63",
+          "score": 57.14
+        },
+        {
+          "english": "Batch",
+          "code": "5B",
+          "score": 40.0
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 5,
+      "field": "GPC",
+      "source_value": "Medical Devices",
+      "original": "Medical Devices",
+      "english": "Medical Devices",
+      "arabic": "",
+      "code": "10005844",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 9.677419354838719,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Medical Devices",
+          "code": "10005844",
+          "score": 100.0
+        },
+        {
+          "english": "Medical Services",
+          "code": "10007601",
+          "score": 90.32
+        },
+        {
+          "english": "Veterinary Medical Devices",
+          "code": "10006412",
+          "score": 73.17
+        }
+      ],
+      "destination": "GI"
+    },
+    {
+      "worksheet": "Barcodes",
+      "row": 5,
+      "field": "Target Market",
+      "source_value": "Egypt",
+      "original": "Egypt",
+      "english": "Egypt",
+      "arabic": "مصر",
+      "code": "EG",
+      "method": "Exact English",
+      "score": 100.0,
+      "margin": 42.85714285714286,
+      "status": "accepted",
+      "reason": "",
+      "suggestions": [
+        {
+          "english": "Egypt",
+          "code": "EG",
+          "score": 100.0
+        },
+        {
+          "english": "Ethiopia",
+          "code": "ET",
+          "score": 57.14
+        },
+        {
+          "english": "Guadeloupe",
+          "code": "GP",
+          "score": 57.14
+        }
+      ],
+      "destination": "GI"
+    }
+  ],
+  "original_source_values": {
+    "5": [
+      null,
+      "00840682141994",
+      "GTIN",
+      "Discovery MI 4 Rings ",
+      "جهاز مسح ذري\n ",
+      "Discovery MI 4 Rings ",
+      "جهاز مسح ذري\n ",
+      "Discovery MI 4 Rings ",
+      "جهاز مسح ذري\n ",
+      1,
+      "BOX",
+      "Egypt",
+      "Medical Devices",
+      "P3020RW",
+      "https://www.gehealthcare.com/en-us/products/molecular-imaging/pet-ct/discovery-mi-gen-2?srsltid=AY6E963wFZ7MLsnV1KROisROaXDK0yFgh9NHs2qwRIQOWPFOTJKH4xCx",
+      "Active"
+    ]
+  },
+  "company_id": "38564",
+  "source_product_count": 1,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 1,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 1,
+    "Import": 0
+  },
+  "unique_rejected_count": 0,
+  "outputs": {
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\Output\\117799\\Discovery MI 4 Rings (2)_20261230_123639\\GI_Ready_1_117799.xlsx"
+  },
+  "issue_files": {},
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {},
+  "under_registration": false,
+  "matching_decisions": []
+}

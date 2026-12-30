@@ -104,7 +104,9 @@ def inspect_layout(book, path, product_family, dest):
     if product_family=='pharma':
         if dest != 'Import':
             sheet, required = pharma.inspect_template(path)
-            return Layout(sheet,1,6,{i:i+1 for i in range(22)},22,tuple(c-1 for c in required))
+            fields = [pharma.HEADERS.index(c.value) for c in book[sheet][1]]
+            return Layout(sheet,1,6,{field:i for i,field in enumerate(fields,1)},len(fields),
+                          tuple(fields[c-1] for c in required))
         expected = tuple(v for i,v in enumerate(pharma.HEADERS) if i!=1)
         sheets=[s for s in book if tuple(c.value for c in s[1])==expected]
         if len(sheets)!=1:
@@ -252,13 +254,18 @@ def read_pharma_extras(source, profile, *, feedback_rows=None):
             for p in source.products if feedback_rows is None or p.row in feedback_rows}
 
 
-def prepare_products(source, profile, product_family):
+def prepare_products(source, profile, product_family, options=None, cache=None):
     ignored = {source.columns[0]} if source.columns[0] else set()
     ignored.update(c.column for c in source.sheet[source.header_row]
                    if normalized(c.value) in {'issues', 'detected issues'})
     source.products = [p for p in source.products if any(
         text(value) for col, value in enumerate(source.raw_rows[p.row], 1) if col not in ignored)]
-    return read_pharma_extras(source, profile) if product_family == 'pharma' else {}
+    if product_family != 'pharma':
+        return {}
+    if options is None:
+        return read_pharma_extras(source, profile)
+    from .pharma_review import prepare
+    return prepare(source, profile, options, cache if cache is not None else {})
 
 
 def identical_duplicates(inputs):
@@ -277,7 +284,9 @@ def identical_duplicates(inputs):
             if not gtin or row in source.gtin_reviews:
                 continue
             fields = product.values[2:] + extras.get(row, [])
-            signature = (tuple(trim(value) for value in fields), row in source.quantity_reviews)
+            signature = (tuple(trim(value) for value in fields), row in source.quantity_reviews,
+                         getattr(source, 'under_registration', False),
+                         frozenset(getattr(source, 'pending_matches', {}).get(row, ())))
             identity = (path, source.sheet.title, row)
             business_issues = source_issues(None if generated_feedback else product.values[0], True)
             key = gtin_comparison_key(gtin)
@@ -356,7 +365,7 @@ def export_upload(path, config, source, products, records, dest, issues, audit, 
                 cell=sheet.cell(target,col);cell._style=copy(styles[col]);write_value(cell,records[p.row][field])
                 if field==1:cell.number_format='@'
                 if field==17 and sheet.cell(layout.header,col).value == 'Drug Registration Date':
-                    pharma.format_registration_date(cell)
+                    pharma.format_registration_date(cell, source.book.epoch)
             if feedback:
                 issue_cell = sheet.cell(target,issue_column)
                 write_value(issue_cell,issue_label or '; '.join(issues[p.row]))
@@ -370,8 +379,14 @@ def export_upload(path, config, source, products, records, dest, issues, audit, 
                 details = '; '.join(issues[p.row])
                 if 'GPC Review' in details:
                     failed.add(normalized('GPC'))
+                for field_name in ('Unit Of Measures', 'GPC', 'Target Market'):
+                    if field_name + ' requires confirmation' in details:
+                        failed.add(normalized(field_name))
                 if 'Variant English is Needed' in details:
                     failed.add(normalized('Variant English'))
+                for label in ('Dosage Form', 'Product Type', 'Drug Registration Date'):
+                    if label in details:
+                        failed.add(normalized(label))
                 labels = pharma.HEADERS if len(records[p.row]) > len(SOURCE_HEADERS) else SOURCE_HEADERS
                 for field, col in layout.columns.items():
                     label = labels[field] if field < len(labels) else ''
@@ -452,7 +467,7 @@ def export_source_issue(path, source, products, dest, issues, audit):
                 if original_col>=1:copy_style(source.sheet.cell(p.row,original_col),cell)
                 write_value(cell,value)
                 if headers[col-1] == 'Drug Registration Date':
-                    pharma.format_registration_date(cell)
+                    pharma.format_registration_date(cell, source.book.epoch)
                     row[col-1] = cell.value
         for key,dimension in source.sheet.column_dimensions.items():
             shifted=get_column_letter(column_index_from_string(key)+(0 if reuse else 1))
@@ -488,7 +503,7 @@ def process_source(path, options, product_family, source, profile, before, confi
     standalone = duplicate_plan is None
     options.checkpoint()
     if standalone:
-        extras = prepare_products(source, profile, product_family)
+        extras = prepare_products(source, profile, product_family, options, configuration_cache)
         duplicate_plan = identical_duplicates([(path, source, extras)])
     copies, confirmed, conflicts = duplicate_plan
     batch_duplicate_gtins = {gtin_comparison_key(value) for value in conflicts}
@@ -501,6 +516,9 @@ def process_source(path, options, product_family, source, profile, before, confi
             product.values[0] = None
     routes={p.row:'Review' if p.row in source.gtin_reviews else destination(p.values[1]) for p in products}
     paths=template_paths(options,product_family)
+    under = getattr(source, 'under_registration', False)
+    if under:
+        paths['MyGS1'] = ProjectPaths(options.root).reference / pharma.UNDER_FILE
     cache=configuration_cache if configuration_cache is not None else {}
     configs={}
     reference_start = perf_counter()
@@ -538,6 +556,9 @@ def process_source(path, options, product_family, source, profile, before, confi
         found = sorted(retained_issues[p.row] if p.row in retained_issues
                        else source_issues(p.values[0], effective_exception))
         messages = []
+        for field in getattr(source, 'pending_matches', {}).get(p.row, ()):
+            found.append('GPC Review' if field == 'GPC' else 'Mapping Review')
+            messages.append(field + ' requires confirmation')
         if product_family == 'md' and not text(p.values[7]):
             found.append('Variant English is Needed')
             messages.append('Variant English is Needed')
@@ -577,7 +598,7 @@ def process_source(path, options, product_family, source, profile, before, confi
             language=english_issues(extra,pharma.EXTRA)
             found.extend(language);messages.extend(language.values())
         row=values+extra
-        if product_family=='pharma':row[17]=pharma.normalize_registration_date(row[17])
+        if product_family=='pharma':row[17]=pharma.normalize_registration_date(row[17], source.book.epoch)
         records[p.row]=row
         if config and not config.error:
             if dest == 'GI':
@@ -630,7 +651,8 @@ def process_source(path, options, product_family, source, profile, before, confi
     diagnostics={row:list(dict.fromkeys(issues[row]+details[row])) for row in issues}
     for dest,products in ready.items():
         if not products:continue
-        target=run/f'{READY_NAMES[dest]}_{len(products)}_{ticket}.xlsx'
+        prefix = 'UnderRegistration_' if under and dest=='MyGS1' else ''
+        target=run/f'{prefix}{READY_NAMES[dest]}_{len(products)}_{ticket}.xlsx'
         if dest=='GI':export_gi(target,configs[dest],source,products,generated,dest,diagnostics,audit)
         else:export_upload(target,configs[dest],source,products,records,dest,diagnostics,audit)
         outputs[dest]=target;exports[dest]=[p.row for p in products]
@@ -645,7 +667,10 @@ def process_source(path, options, product_family, source, profile, before, confi
         finally:issue_book.close()
         if product_family == 'pharma':
             # Recover omitted GI fields only for editable error reports.
-            feedback_extras = read_pharma_extras(source, profile, feedback_rows={p.row for p in rejected})
+            feedback_extras = read_pharma_extras(source, getattr(source,'drug_profile',profile), feedback_rows={p.row for p in rejected})
+            for p in rejected:
+                if routes[p.row] != 'GI':
+                    feedback_extras[p.row] = extras[p.row]
     for dest in (*DESTINATIONS,'Review'):
         selected=[p for p in rejected if routes[p.row]==dest]
         for issue in sorted({i for p in selected for i in issues[p.row]}):
@@ -684,7 +709,10 @@ def process_source(path, options, product_family, source, profile, before, confi
             if len(rows)!=len(set(rows)):raise ValueError('A source row occurs twice in an issue workbook.')
             saved_rejected.update(rows)
         finally:book.close()
-    if len(saved_ready)!=len(set(saved_ready)) or set(saved_ready)&saved_rejected or saved_rejected!={p.row for p in rejected}:
+    if (len(saved_ready)!=len(set(saved_ready)) or set(saved_ready)&saved_rejected
+            or saved_rejected!={p.row for p in rejected}
+            or set(saved_ready)!={p.row for group in ready.values() for p in group}
+            or len(saved_ready)+len(saved_rejected)+len(duplicate_rows)!=len(source.products)):
         raise ValueError('Reopened destination/issue coverage does not reconcile.')
     timings["reconciliation_seconds"] = round(perf_counter() - verify_start, 6)
     trace=dict(timings=timings,reference_cache_hits=cache_hits,workflow=product_family,input_path=str(path),selected_sheet=source.sheet.title,header_row=source.header_row,
@@ -700,13 +728,17 @@ def process_source(path, options, product_family, source, profile, before, confi
                  identical_duplicate_file=str(duplicate_file) if duplicate_file else None,
                  identical_duplicate_rows={row: (str(original[0]), *original[1:])
                                            for row, (original, _) in duplicate_rows.items()})
+    from .pharma_review import save_audit
+    trace['under_registration'] = under
+    trace['matching_decisions'] = getattr(source, 'matching_decisions', [])
+    matching_audit = save_audit(run, ticket, trace['matching_decisions']) if standalone else None
     audit_path=run/'routing_audit.json';audit_path.write_text(json.dumps(trace,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
     counts=dict(Counter(i for p in rejected for i in issues[p.row]));candidate_counts={d:sum(v==d for v in routes.values()) for d in DESTINATIONS}
     return Result(len(source.products),sum(map(len,ready.values())),counts,counts.get('GPC Review',0),{}, {},source.warnings,
         next(iter(outputs.values()),None),ticket_id=options.ticket_id,rejected_count=len(rejected),issue_files=issue_files,run_dir=run,
         row_issues=issues,exception=effective_exception,source_trace=trace,category_counts=counts,audit_path=audit_path,
         outputs=outputs,candidate_counts=candidate_counts,ready_counts={d:len(p) for d,p in ready.items()},configuration_count=counts.get('Configuration Review',0),
-        identical_duplicate_count=len(duplicate_rows), identical_duplicate_file=duplicate_file)
+        identical_duplicate_count=len(duplicate_rows), identical_duplicate_file=duplicate_file, matching_audit=matching_audit)
 
 
 def result_lines(result):
@@ -721,6 +753,7 @@ def result_lines(result):
             *[f'{issue}: {count}' for issue,count in result.category_counts.items()],
             f'Reconciled: {result.input_count} = '+ ' + '.join(str(result.ready_counts[d]) for d in DESTINATIONS)+f' + {result.rejected_count} + {result.identical_duplicate_count}',
             *([f'Identical duplicates: {result.identical_duplicate_file}'] if result.identical_duplicate_file else []),
+            *([f'Matching audit: {result.matching_audit}'] if result.matching_audit else []),
             *[f'{dest} ready output: {path}' for dest,path in result.outputs.items()],
             *[f'{issue}: {path}' for issue,path in result.issue_files.items()],f'Row audit: {result.audit_path}',f'Run folder: {result.run_dir}']
 

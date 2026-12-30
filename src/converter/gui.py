@@ -154,7 +154,7 @@ class ConverterApp:
         self.pharma_output=tk.StringVar(value=pharma.FORMATS.get(options.pharma_output,''))
         self.pharma_profiles={}
         self.pharma_reviewed=None
-        ttk.Label(self.pharma_controls,text='Pharma reference template:').grid(row=0,column=0,sticky='w')
+        ttk.Label(self.pharma_controls,text='Registered Pharma reference:').grid(row=0,column=0,sticky='w')
         pharma_label = ttk.Label(self.pharma_controls,textvariable=self.pharma_template,wraplength=250)
         pharma_label.grid(row=0,column=1,sticky='w')
         self.reflow_labels.append((pharma_label, 250))
@@ -420,6 +420,8 @@ class ConverterApp:
         try:
             from .routing import pharma_gi_row
             _,template_mandatory=pharma.inspect_template(self.pharma_template.get())
+            if pharma.template_width(self.pharma_template.get()) == 20:
+                template_mandatory = [c if c <= 16 else c+2 for c in template_mandatory]
             if not self.files: raise ValueError('Attach input workbooks before reviewing mappings.')
             for path in self.files:
                 source=FlexibleSource(path,self.options.data_start_row,self.options.header_minimum,self.options.header_lead,
@@ -437,6 +439,8 @@ class ConverterApp:
                         selected=self.choose_mapping(path,context)
                         if selected is None: raise ValueError('Pharma mapping confirmation cancelled.')
                     extra={field:[c.column for c in source.sheet[source.header_row] if text(c.value).casefold()==field.casefold()] for field in pharma.EXTRA}
+                    if all(not extra[f] for f in pharma.EXTRA[:2]) and all(len(extra[f])==1 for f in pharma.EXTRA[2:]):
+                        mandatory = [c for c in mandatory if c not in (17,18)]
                     if any(len(cols)!=1 for field,cols in extra.items() if pharma.HEADERS.index(field)+1 in mandatory):
                         extra=self.choose_pharma_extras(path,source,extra)
                         if extra is None: raise ValueError('Pharma mapping confirmation cancelled.')
@@ -605,6 +609,15 @@ class ConverterApp:
         self.events.put({"kind": "select_sheet", "path": path, "candidates": candidates, "counts": counts, "response": response})
         return response.get()
 
+    def request_pharma(self, *args):
+        response = Queue(maxsize=1)
+        self.events.put(dict(kind='pharma_review', args=args, response=response))
+        answer = response.get()
+        if answer is None:
+            self.cancel_requested.set()
+        self.checkpoint()
+        return answer
+
     def request_mapping(self, path, context):
         response = Queue(maxsize=1)
         self.events.put(dict(kind='select_mapping', path=path, context=context, response=response))
@@ -753,7 +766,8 @@ class ConverterApp:
                           general=self.mode.get() == "md" and self.md_general.get(),import_type=self.import_type.get().lower() if self.mode.get()=='import' else None)
         if options.mode=='pharma':
             options=replace(options,template=Path(self.pharma_template.get()) if self.pharma_template.get() else None,pharma_output=None,
-                            company_id=self.company_id.get().strip(),pharma_profiles=dict(self.pharma_profiles),sheet_selector=self.request_sheet,mapping_selector=self.request_mapping)
+                            company_id=self.company_id.get().strip(),pharma_profiles=dict(self.pharma_profiles),
+                            pharma_reviewer=self.request_pharma, pharma_mapper=self.request_pharma, sheet_selector=self.request_sheet,mapping_selector=self.request_mapping)
         if options.mode == "md" and options.general or options.mode=='import' and options.import_type=='md':
             options = replace(options, exception=False)
         if upload_workflow(options):
@@ -833,7 +847,7 @@ class ConverterApp:
                 if kind == "saving":
                     self.run_button.configure(state="disabled", text="Saving…")
                     self.status.set("Saving final output…")
-                elif kind in ("select_sheet", "select_mapping", "start_file", "progress") and self.cancel_requested.is_set():
+                elif kind in ("select_sheet", "select_mapping", "pharma_review", "start_file", "progress") and self.cancel_requested.is_set():
                     if "response" in event:
                         event["response"].put(None)
                 elif kind == "log":
@@ -844,6 +858,19 @@ class ConverterApp:
                         selected = self.choose_sheet(event["path"], event["candidates"], event["counts"])
                     finally:
                         event["response"].put(selected)
+                elif kind == 'pharma_review':
+                    selected = None
+                    try:
+                        from .pharma_dialog import review
+                        path, context, items = event['args']
+                        if isinstance(context, str):
+                            selected = review(self.root, path, context, items, self.ticket_id.get())
+                        else:
+                            selected = self.choose_pharma_extras(path, context, items)
+                    except Exception as error:
+                        messagebox.showerror('Pharma review', str(error), parent=self.root)
+                    finally:
+                        event['response'].put(selected)
                 elif kind == 'select_mapping':
                     selected = None
                     try:
@@ -863,6 +890,8 @@ class ConverterApp:
                     if event.get('mode')=='import' and not r.output:
                         status='Ready to import: 0'
                     paths = ([str(p) for p in r.outputs.values()] if r.outputs else [str(r.output)] if r.output else []) + [str(p) for p in r.issue_files.values()]
+                    if getattr(r, 'matching_audit', None):
+                        paths.append(str(r.matching_audit))
                     if r.identical_duplicate_file:
                         paths.append(str(r.identical_duplicate_file))
                     counts=lambda d:f'{r.ready_counts.get(d,0)}/{r.candidate_counts.get(d,0)}'
@@ -906,6 +935,8 @@ class ConverterApp:
                 folder = organize_result(result, self.options.output_dir)
                 destinations.append(folder)
                 paths = list(result.outputs.values()) + list(result.issue_files.values())
+                if result.matching_audit:
+                    paths.append(result.matching_audit)
                 if not paths and result.output: paths.append(result.output)
                 if result.identical_duplicate_file:
                     paths.append(result.identical_duplicate_file)
@@ -963,6 +994,7 @@ class ConverterApp:
             messagebox.showerror('Collect GTK Errors', str(error), parent=self.root)
 
     def paste_mygs1_errors(self):
+        self.mygs1_brand_names = None
         dialog = tk.Toplevel(self.root)
         dialog.title('Paste MyGS1 errors')
         dialog.transient(self.root)
@@ -972,6 +1004,27 @@ class ConverterApp:
         frame.pack(fill='both', expand=True)
         instructions = ttk.Label(frame, text='Paste the complete MyGS1 error table, including its headers. Match by Excel row; missing-row errors use exact SKU or GTIN matches.')
         instructions.pack(anchor='w')
+        attachment = ttk.Frame(frame)
+        attachment.pack(fill='x', pady=(10,0))
+        brand_status = tk.StringVar(value='Optional for database trade-name conflicts')
+        def select_brands():
+            from .brand_review import read_brands
+            path = filedialog.askopenfilename(parent=dialog,title='Select Brand Names database export',
+                                              filetypes=[('Excel workbook','*.xlsx')])
+            if path:
+                try:
+                    brands = read_brands(path)
+                except Exception as error:
+                    messagebox.showerror('Brand Names',str(error),parent=dialog)
+                    return
+                self.mygs1_brand_names = Path(path)
+                brand_status.set(f'{Path(path).name} • {len(brands)} registered pairs')
+        def clear_brands():
+            self.mygs1_brand_names = None
+            brand_status.set('Optional for database trade-name conflicts')
+        ttk.Button(attachment,text='Attach Brand Names…',command=select_brands).pack(side='left')
+        ttk.Button(attachment,text='Clear',command=clear_brands).pack(side='right')
+        ttk.Label(attachment,textvariable=brand_status).pack(side='left',padx=8)
         editor = ScrolledText(frame, height=12, wrap='none', font=('Consolas', 10))
         editor.pack(fill='both', expand=True, pady=10)
         status = tk.StringVar(value='Validate the pasted table to preview the errors.')
@@ -1067,15 +1120,22 @@ class ConverterApp:
                 return
             output = Path(folder) / 'MyGS1 Errors.xlsx'
             clean = Path(folder) / 'MyGS1 Clean.xlsx'
+            from .brand_review import review_dialog
             result = create_review(ready, None, output, sheet_name=sheet_name, entries=entries,
+                                   brand_names_path=getattr(self,'mygs1_brand_names',None),
+                                   brand_reviewer=lambda rows,brands:review_dialog(self.root,rows,brands),
                                    clean_output_path=clean, strict_rows=True, name_by_error=True)
             summary = f'MyGS1 review: {result.matched} products with errors, {result.errors} error entries.'
-            summary += f'\nErrors: {result.path}' if result.path else '\nNo error file created.'
-            summary += (f'\nReady: {result.ready} products ({result.upload} Upload actions), {result.clean_path}' if result.clean_path
+            summary += ''.join(f'\nErrors: {path}' for path in result.error_paths) or '\nNo error file created.'
+            if result.approved:
+                summary += f'\nApproved trade names: {result.approved}. Still blocked by other errors: {result.approved-result.corrected}.'
+            summary += (f'\nReady: {result.ready} products including {result.corrected} brand corrections ({result.upload} Upload actions), {result.clean_path}' if result.clean_path
                         else '\nNo clean products remain; no Clean file was created.')
             self.append_log(summary)
             self.status.set(summary)
             messagebox.showinfo('MyGS1 Issue Review', summary, parent=self.root)
+        except InterruptedError:
+            self.status.set('Trade-name review cancelled. No files created.')
         except Exception as error:
             self.append_log(f'MyGS1 review failed: {error}')
             messagebox.showerror('MyGS1 Issue Review', str(error), parent=self.root)

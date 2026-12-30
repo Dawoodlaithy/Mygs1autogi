@@ -2,6 +2,7 @@
 from pathlib import Path
 from functools import lru_cache
 from datetime import datetime, date
+from openpyxl.utils.datetime import from_excel, WINDOWS_EPOCH
 import re
 from .general import template_book
 from ..config import SOURCE_HEADERS
@@ -15,10 +16,27 @@ EXTRA = ('Drug Registration Number', 'Drug Registration Date', 'Product Type', '
 HEADERS = ('Enter Data Below:', 'Barcode', 'Type', 'Trade Name English', 'Trade Name Arabic', *SOURCE_HEADERS[5:], *EXTRA)
 
 
-def parse_registration_date(value):
+def registration_cell_value(value, epoch=WINDOWS_EPOCH):
+    """Decode numeric Excel cells only in the mapped registration date column."""
+    if type(value) in (int, float) and 10000 <= value < 100000 and int(value) == value:
+        try:
+            parsed = from_excel(value, epoch)
+            # Untyped early serials can also be IDs. Keep them for manual review.
+            return parsed if parsed.year >= 1950 else value
+        except OverflowError:
+            pass
+    return value
+
+
+UNDER_HEADERS = HEADERS[:16] + EXTRA[2:]
+UNDER_FILE = 'Products-with-Barcode-Exporter-UnderCreation.xlsx'
+
+
+def parse_registration_date(value, epoch=WINDOWS_EPOCH):
     """Read day-first dates, ISO dates and English month names without guessing."""
     if value is None or isinstance(value, str) and not value.strip():
         return None
+    value = registration_cell_value(value, epoch)
     if isinstance(value, datetime):
         return datetime(value.year, value.month, value.day)
     if isinstance(value, date):
@@ -47,9 +65,9 @@ def parse_registration_date(value):
     raise ValueError('Invalid Drug Registration Date')
 
 
-def normalize_registration_date(value):
+def normalize_registration_date(value, epoch=WINDOWS_EPOCH):
     try:
-        return parse_registration_date(value)
+        return parse_registration_date(value, epoch)
     except ValueError:
         return value  # Retain invalid evidence for correction in the issue file.
 
@@ -64,10 +82,10 @@ def registration_date_error(value, today=None):
     return None
 
 
-def format_registration_date(cell):
+def format_registration_date(cell, epoch=WINDOWS_EPOCH):
     """Store real Excel dates and display UK day/month/year formatting."""
-    cell.value = normalize_registration_date(cell.value)
-    cell.number_format = 'dd/mm/yyyy'
+    cell.value = normalize_registration_date(cell.value, epoch)
+    cell.number_format = 'General' if isinstance(cell.value, (int, float)) else 'dd/mm/yyyy'
 
 
 def configured_reference(root):
@@ -84,20 +102,26 @@ def inspect_template(path):
         raise ValueError('Select a Pharma reference template.')
     resolved=Path(path).resolve()
     stat=resolved.stat()
-    return _inspect_template(str(resolved),stat.st_mtime_ns,stat.st_size)
+    return _inspect_template(str(resolved),stat.st_mtime_ns,stat.st_size)[:2]
+
+
+def template_width(path):
+    resolved = Path(path).resolve()
+    stat = resolved.stat()
+    return _inspect_template(str(resolved), stat.st_mtime_ns, stat.st_size)[2]
 
 
 @lru_cache(maxsize=8)
 def _inspect_template(path,modified,size):
     book = template_book(path)
     try:
-        matches = [s for s in book if tuple(c.value for c in s[1][:22]) == HEADERS and s.max_column == 22]
+        matches = [s for s in book if tuple(c.value for c in s[1]) in (HEADERS, UNDER_HEADERS)]
         if len(matches) != 1:
-            raise ValueError('Confirm Pharma output mapping: expected the inspected 22-column Pharma layout.')
+            raise ValueError('Confirm Pharma output mapping: expected a 22 or 20 column Pharma layout.')
         sheet = matches[0]
         if sheet.cell(4,1).value != 'Mandatory?' or not str(sheet.cell(5,1).value).startswith('Examples'):
             raise ValueError('Confirm Pharma metadata: expected mandatory row 4, examples row 5, products from row 6.')
-        flags = [str(sheet.cell(4,c).value).strip().lower() for c in range(2,23)]
+        flags = [str(sheet.cell(4,c).value).strip().lower() for c in range(2,sheet.max_column+1)]
         if any(v not in ('yes','no') for v in flags):
             raise ValueError('Confirm Pharma mandatory-field instructions (Yes/No).')
         for title in ('UnitOfMeasure DropDown Values','GPC DropDown Values','countries DeopDownValues'):
@@ -109,7 +133,7 @@ def _inspect_template(path,modified,size):
             raise ValueError('Confirm Pharma drug dropdown mappings: lookup ranges differ from the inspected Source table layout.')
         if any(cell.data_type=='f' for row in sheet.iter_rows(min_row=6) for cell in row):
             raise ValueError('Confirm Pharma formula output mappings: this reference has product-row formulas outside the inspected layout.')
-        return sheet.title, [c for c in range(2,23) if flags[c-2]=='yes']
+        return sheet.title, [c for c in range(2,sheet.max_column+1) if flags[c-2]=='yes'], sheet.max_column
     finally:
         book.close()
 

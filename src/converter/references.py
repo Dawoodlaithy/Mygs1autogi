@@ -25,7 +25,4 @@ WORKFLOWS = {
 }
 LOOKUP_SHEETS = {"units": "UnitOfMeasure DropDown Values", "gpc": "GPC DropDown Values",
                  "countries": "countries DeopDownValues", "gi_gpc_codes": "Schema"}
-UNASSIGNED = {
-    "Products-with-Barcode-Exporter-UnderCreation.xlsx": "Exporter draft/example; no configured workflow",
-    "Products-with-Barcode-Pharma.xlsx": "Inspected Pharma example; select explicitly as an authoritative reference before use",
-}
+UNASSIGNED = {}

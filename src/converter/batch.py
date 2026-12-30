@@ -18,6 +18,12 @@ from .flexible import FlexibleSource
 from .paths import create_run_folder, filename_component
 
 
+def output_key(result, dest):
+    if dest == 'MyGS1' and result.source_trace.get('under_registration'):
+        return 'MyGS1 Under Registration'
+    return dest
+
+
 def merge_ready(paths, destination, output):
     from .routing import save_routed
     book = load_workbook(paths[0])
@@ -86,6 +92,7 @@ def run_combined_files(files, options, emit):
     staging = cache_root / ('combined-' + uuid4().hex)
     staging.mkdir(parents=True)
     input_times = {}
+    configurations = {}
     prepared, completed, failed = [], [], []
     failures = 0
     try:
@@ -105,7 +112,7 @@ def run_combined_files(files, options, emit):
                 source = FlexibleSource(path, options.data_start_row, options.header_minimum, options.header_lead,
                                         options.sheet_name, profile, options.sheet_selector, options.mapping_selector,
                                         routing=True, allow_empty=True)
-                extras = prepare_products(source, profile, product_family)
+                extras = prepare_products(source, profile, product_family, options, configurations)
                 input_times[path] = perf_counter() - started
                 prepared.append((path, source, profile, digest, extras))
             except Exception as error:
@@ -117,7 +124,6 @@ def run_combined_files(files, options, emit):
                 emit(dict(kind='file_error', path=path, message=str(error)))
         staged_options = replace(options, output_dir=staging)
         options.checkpoint()
-        configurations = {}
         active = prepared
         while active:
             options.checkpoint()
@@ -160,14 +166,19 @@ def run_combined_files(files, options, emit):
         ready_counts = {dest: 0 for dest in DESTINATIONS}
         source_traces = []
         for dest in DESTINATIONS:
-            paths = [r.outputs[dest] for _, r in completed if dest in r.outputs]
-            count = sum(r.ready_counts.get(dest, 0) for _, r in completed)
-            if paths:
-                output = run / f'{READY_NAMES[dest]}_{count}_{filename_component(options.ticket_id)}.xlsx'
-                actual = merge_ready(paths, dest, output)
-                if actual != count:
+            groups = {}
+            for _, result in completed:
+                if dest in result.outputs:
+                    key = output_key(result, dest)
+                    groups.setdefault(key, []).append(result)
+            for key, group in groups.items():
+                count = sum(r.ready_counts[dest] for r in group)
+                prefix = 'UnderRegistration_' if key != dest else ''
+                output = run / f'{prefix}{READY_NAMES[dest]}_{count}_{filename_component(options.ticket_id)}.xlsx'
+                if merge_ready([r.outputs[dest] for r in group], dest, output) != count:
                     raise ValueError('Combined Ready counts do not reconcile.')
-                outputs[dest], ready_counts[dest] = output, count
+                outputs[key] = output
+                ready_counts[dest] += count
         for index, (path, result) in enumerate(completed, 1):
             counts.update(result.category_counts)
             copied_issues = {}
@@ -177,7 +188,7 @@ def run_combined_files(files, options, emit):
                 issue_files[f'{index}:{label}'] = target
                 copied_issues[label] = str(target)
             trace = dict(result.source_trace)
-            trace['outputs'] = {dest: str(outputs[dest]) for dest in result.outputs}
+            trace['outputs'] = {dest: str(outputs[output_key(result, dest)]) for dest in result.outputs}
             trace['issue_files'] = copied_issues
             if result.identical_duplicate_count:
                 trace['identical_duplicate_file'] = str(duplicate_file)
@@ -187,6 +198,9 @@ def run_combined_files(files, options, emit):
                      identical_duplicate_count=duplicate_count,
                      identical_duplicate_file=str(duplicate_file) if duplicate_file else None,
                      ready_counts=ready_counts, outputs={k: str(v) for k, v in outputs.items()})
+        from .pharma_review import save_audit
+        decisions = [d for source_trace in source_traces for d in source_trace.get('matching_decisions', [])]
+        matching_audit = save_audit(run, filename_component(options.ticket_id), decisions)
         audit = run / 'combined_audit.json'
         audit.write_text(json.dumps(trace, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
         input_count = sum(r.input_count for _, r in completed)
@@ -200,9 +214,11 @@ def run_combined_files(files, options, emit):
                         category_counts=dict(counts), audit_path=audit, outputs=outputs,
                         candidate_counts={dest: sum(r.candidate_counts.get(dest, 0) for _, r in completed) for dest in DESTINATIONS},
                         ready_counts=ready_counts, identical_duplicate_count=duplicate_count,
-                        identical_duplicate_file=duplicate_file, configuration_count=sum(r.configuration_count for _, r in completed))
+                        identical_duplicate_file=duplicate_file, matching_audit=matching_audit, configuration_count=sum(r.configuration_count for _, r in completed))
         for destination, output in outputs.items():
             emit(dict(kind='log', message=f'{destination} combined Ready: {output}'))
+        if matching_audit:
+            emit(dict(kind='log', message=f'Matching audit: {matching_audit}'))
         if duplicate_file:
             emit(dict(kind='log', message=f'Identical duplicates: {duplicate_file}'))
         emit(dict(kind='result', path=Path(f'Combined ({len(completed)} files)'), result=result, mode='routed'))

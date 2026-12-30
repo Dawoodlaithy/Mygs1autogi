@@ -23,6 +23,55 @@ def TemporaryDirectory():
 
 
 class MyGS1ReviewTests(unittest.TestCase):
+    def test_split_reports_preserve_comments_and_count_distinct_rows(self):
+        with TemporaryDirectory() as root:
+            book = Workbook()
+            sheet = book.active
+            sheet.title = 'Barcodes'
+            sheet.append(['Barcode','Drug Registration Number','Product Type','Type'])
+            sheet.cell(6,1,'00112233')
+            sheet.cell(7,1,'00445566')
+            ready = root/'ready.xlsx'
+            book.save(ready)
+            book.close()
+            msg = 'Registration number and product type already using before by other company'
+            barcode = 'Product barcode already exists in database 00112233, 00445566'
+            entries = [('',1,'Product Barcode',barcode),(6,2,'Drug Type and Registration Number Uniqueness',msg),
+                       (6,2,'Product Barcode',barcode)]
+            result = create_review(ready,None,root/'errors.xlsx',entries=entries,name_by_error=True,strict_rows=True)
+            self.assertEqual((result.matched,result.ready),(2,0))
+            self.assertEqual([p.name for p in result.error_paths],
+                             ['Barcode Already Exists_2.xlsx','Registration Conflict_1.xlsx'])
+            for path,original,cols in zip(result.error_paths,(barcode,msg),[(1,),(2,3)]):
+                saved = load_workbook(path)
+                self.assertEqual(saved.active['E6'].comment.text,original)
+                self.assertEqual(saved.active['E6'].value,path.stem.split('_')[0])
+                for col in (1,2,3,4):
+                    self.assertEqual(saved.active.cell(6,col).fill.patternType=='solid',col in cols)
+                saved.close()
+
+    def test_merged_error_cells_and_grouped_barcodes(self):
+        header = '\t'.join(HEADERS) + '\t29 Invalid Lines\n'
+        pasted = (header + '1\tProduct Barcode\tProduct barcode already exists in database 6221075070185, 6221075030271\n'
+                  '71\t3\tProduct english trade name\tDuplicate trade name\n'
+                  'Drug Type and Registration Number Uniqueness\tAlready used by another company\n'
+                  '\t\tSKU\tInvalid SKU\n73\t1\tName\tInvalid')
+        rows = parse_pasted_errors(pasted)
+        self.assertEqual(parse_pasted_errors(pasted.replace('\n','\\\n')+'\\'),rows)
+        self.assertEqual([r[:2] for r in rows], [('', '1'), ('71','3'), ('71','3'), ('71','3'), ('73','1')])
+        for prefix in ('', '\t', '\t\t', '71\t', '71\t\t', '\t2\t', '71\t2\t'):
+            with self.subTest(prefix=prefix):
+                rows = parse_pasted_errors(header+'71\t2\tName\tInvalid\n'+prefix+'SKU\tInvalid SKU')
+                self.assertEqual(rows[-1],('71','2','SKU','Invalid SKU'))
+
+    def test_missing_and_excess_continuations_fail_closed(self):
+        header = '\t'.join(HEADERS) + '\n'
+        for tail in ('', '\n73\t1\tSKU\tInvalid', '\n71\t3\tSKU\tInvalid'):
+            with self.subTest(tail=tail), self.assertRaisesRegex(ValueError,'Excel row 71'):
+                parse_pasted_errors(header+'71\t2\tBrand\tInvalid'+tail)
+        with self.assertRaises(ValueError):
+            parse_pasted_errors(header+'71\t1\tBrand\tInvalid\nSKU\tInvalid')
+
     def test_delayed_reordered_headers_and_whitespace(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -364,7 +413,10 @@ class MyGS1ReviewTests(unittest.TestCase):
             for row, gtin in enumerate(ids[:4], 6):
                 self.assertEqual(saved.active.cell(row, 2).value, gtin)
                 self.assertEqual(saved.active.cell(row, 2).fill.fgColor.rgb, 'FFFFFF00')
-                self.assertIn('Product barcode', saved.active.cell(row, 3).value)
+                if row == 6:
+                    self.assertIn('Product barcode', saved.active.cell(row, 3).value)
+                else:
+                    self.assertEqual(saved.active.cell(row, 3).value, 'Barcode already exists')
             saved.close()
             saved = load_workbook(clean)
             self.assertEqual(saved.active['B6'].value, '00123456')
@@ -400,10 +452,11 @@ class MyGS1ReviewTests(unittest.TestCase):
             message = 'Product barcode already exists in database ' + ', '.join(ids)
             result = create_review(ready, None, root / 'placeholder.xlsx',
                                    entries=[('', 1, 'Product Barcode', message)], strict_rows=True, name_by_error=True)
-            self.assertEqual(result.path.name, 'Barcode already Exists_4.xlsx')
+            self.assertEqual(result.path.name, 'Barcode Already Exists_4.xlsx')
             saved = load_workbook(result.path)
-            self.assertEqual(saved.sheetnames, ['Barcode already Exists'])
-            self.assertEqual(saved.active['B2'].value, message)
+            self.assertEqual(saved.sheetnames, ['Barcode Already Exists'])
+            self.assertEqual(saved.active['B2'].value, 'Barcode Already Exists')
+            self.assertEqual(saved.active['B2'].comment.text, message)
             self.assertNotIn('Column Name:', saved.active['B2'].value)
             saved.close()
             with self.assertRaisesRegex(ValueError, 'already exists'):

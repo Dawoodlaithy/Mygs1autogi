@@ -44,6 +44,7 @@ class Result:
     configuration_count: int = 0
     identical_duplicate_count: int = 0
     identical_duplicate_file: Path | None = None
+    matching_audit: Path | None = None
 
 
 def assemble(values, company, code, processing_date, units, warnings, mode="gsync", canonical_values=False):

@@ -1,0 +1,643 @@
+{
+  "workflow": "pharma",
+  "combined": true,
+  "sources": [
+    {
+      "timings": {
+        "input_seconds": 0.849045,
+        "routing_seconds": 0.000169,
+        "references_seconds": 0.000246,
+        "validation_seconds": 0.002133,
+        "export_seconds": 0.891966,
+        "reconciliation_seconds": 0.009128
+      },
+      "reference_cache_hits": {
+        "MyGS1": true
+      },
+      "workflow": "pharma",
+      "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\under-test.xlsx",
+      "selected_sheet": "Sheet",
+      "header_row": 1,
+      "first_product_row": 2,
+      "field_mapping": {
+        "Barcode": {
+          "column": 2,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 3,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 4,
+          "source_header": "Trade Name English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 5,
+          "source_header": "Trade Name Arabic",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 6,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 7,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 8,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 9,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 10,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 11,
+          "source_header": "Unit Of Measures",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Target Market": {
+          "column": 12,
+          "source_header": "Target Market",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "GPC": {
+          "column": 13,
+          "source_header": "GPC",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 14,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 15,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": 16,
+          "source_header": "Product Status",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "# Issues Margin": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "4649c90a392c2fef3c8a2d936e14d1a9ae0bd4cdc0ae365bfa281be234527335",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Products-with-Barcode-Exporter-UnderCreation.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+        "Import": null
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\under-test.xlsx",
+          "Sheet",
+          2
+        ]
+      ],
+      "destinations": {
+        "2": "MyGS1"
+      },
+      "ready_source_rows": {
+        "MyGS1": [
+          2
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "2": []
+      },
+      "details": {
+        "2": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "Unit Of Measures",
+          "source_value": "Base box",
+          "original": "Base box",
+          "english": "Base box",
+          "arabic": "صندوق مربع",
+          "code": "BB",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 52.94117647058824,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Base box",
+              "code": "BB",
+              "score": 100.0
+            },
+            {
+              "english": "Barrel US",
+              "code": "BLL",
+              "score": 47.06
+            },
+            {
+              "english": "Board Foot",
+              "code": "BFT",
+              "score": 44.44
+            }
+          ],
+          "destination": "MyGS1"
+        },
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "GPC",
+          "source_value": "Pharmaceutical Drugs",
+          "original": "Pharmaceutical Drugs",
+          "english": "Pharmaceutical Drugs",
+          "arabic": "العقاقير الصيدلانية",
+          "code": "10005845",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Pharmaceutical Drugs",
+              "code": "10005845",
+              "score": 100.0
+            },
+            {
+              "english": "Pharmaceutical Compounding - Bases",
+              "code": "10008141",
+              "score": 66.67
+            },
+            {
+              "english": "Veterinary Pharmaceuticals",
+              "code": "10000514",
+              "score": 65.22
+            }
+          ],
+          "destination": "MyGS1"
+        },
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "Target Market",
+          "source_value": "Iraq",
+          "original": "Iraq",
+          "english": "Iraq",
+          "arabic": "العراق",
+          "code": "IQ",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 25.0,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Iraq",
+              "code": "IQ",
+              "score": 100.0
+            },
+            {
+              "english": "Iran",
+              "code": "IR",
+              "score": 75.0
+            },
+            {
+              "english": "Antarctica",
+              "code": "AQ",
+              "score": 66.67
+            }
+          ],
+          "destination": "MyGS1"
+        }
+      ],
+      "original_source_values": {
+        "2": [
+          "6221075032282",
+          6221075000052,
+          "GTIN",
+          "Amrizole",
+          "أمريزول",
+          "Drug",
+          "دواء",
+          "500 mg 5 Vaginal Suppositories",
+          "500 مجم 5 لبوس مهبلي",
+          1,
+          "Base box",
+          "Iraq",
+          "Pharmaceutical Drugs",
+          null,
+          null,
+          null,
+          "Human Pharmaceutical",
+          "Vaginal Suppositories",
+          "Carton box contains opaque milky (PVC/LDPE) rotoplast moulds of 1 strip containing 5 suppositories with an insert leaflet.",
+          "علبة كرتونية تحتوي على قالب من الروتوبلاست حليبي معتم (كلوريد البولي فينيل / بولي إيثيلين منخفض الكثافة) مكوّن من شريط واحد يحتوي على خمس تحاميل، مع نشرة داخلية."
+        ]
+      },
+      "company_id": null,
+      "source_product_count": 1,
+      "candidate_counts": {
+        "MyGS1": 1,
+        "GI": 0,
+        "Import": 0
+      },
+      "ready_counts": {
+        "MyGS1": 1,
+        "GI": 0,
+        "Import": 0
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\pharma-preview\\test\\Combined_20261229_185914\\UnderRegistration_MyGS1_Ready_1_test.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {},
+      "under_registration": true,
+      "matching_decisions": []
+    },
+    {
+      "timings": {
+        "input_seconds": 0.924252,
+        "routing_seconds": 0.00015,
+        "references_seconds": 0.000189,
+        "validation_seconds": 0.001419,
+        "export_seconds": 0.920021,
+        "reconciliation_seconds": 0.010537
+      },
+      "reference_cache_hits": {
+        "MyGS1": true
+      },
+      "workflow": "pharma",
+      "input_path": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\regular-test.xlsx",
+      "selected_sheet": "Sheet",
+      "header_row": 1,
+      "first_product_row": 2,
+      "field_mapping": {
+        "Barcode": {
+          "column": 2,
+          "source_header": "Barcode",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Type": {
+          "column": 3,
+          "source_header": "Type",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name English": {
+          "column": 4,
+          "source_header": "Trade Name English",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Brand Name Arabic": {
+          "column": 5,
+          "source_header": "Trade Name Arabic",
+          "method": "alias",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name English": {
+          "column": 6,
+          "source_header": "Functional Name English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Functional Name Arabic": {
+          "column": 7,
+          "source_header": "Functional Name Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant English": {
+          "column": 8,
+          "source_header": "Variant English",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Variant Arabic": {
+          "column": 9,
+          "source_header": "Variant Arabic",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Net Content": {
+          "column": 10,
+          "source_header": "Net Content",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Unit Of Measures": {
+          "column": 11,
+          "source_header": "Unit Of Measures",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Target Market": {
+          "column": 12,
+          "source_header": "Target Market",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "GPC": {
+          "column": 13,
+          "source_header": "GPC",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Sku Number": {
+          "column": 14,
+          "source_header": "Sku Number",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Image URL": {
+          "column": 15,
+          "source_header": "Image URL",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "Product Status": {
+          "column": 16,
+          "source_header": "Product Status",
+          "method": "exact",
+          "score": 100,
+          "runner_up": 0
+        },
+        "# Issues Margin": {
+          "column": null,
+          "source_header": null,
+          "method": "unmapped",
+          "score": 0,
+          "runner_up": 0
+        }
+      },
+      "source_sha256": "b3a62223b73929632e8aec67e6eca5478fd386426ef5491af13c92888e7aab71",
+      "source_unchanged": true,
+      "templates": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Products-with-Barcode-Pharma.xlsx",
+        "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+        "Import": null
+      },
+      "configuration_errors": {},
+      "record_identities": [
+        [
+          "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\regular-test.xlsx",
+          "Sheet",
+          2
+        ]
+      ],
+      "destinations": {
+        "2": "MyGS1"
+      },
+      "ready_source_rows": {
+        "MyGS1": [
+          2
+        ]
+      },
+      "rejected_source_rows": [],
+      "row_issues": {
+        "2": []
+      },
+      "details": {
+        "2": []
+      },
+      "reference_value_mappings": [
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "Unit Of Measures",
+          "source_value": "Base box",
+          "original": "Base box",
+          "english": "Base box",
+          "arabic": "صندوق مربع",
+          "code": "BB",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 52.94117647058824,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Base box",
+              "code": "BB",
+              "score": 100.0
+            },
+            {
+              "english": "Barrel US",
+              "code": "BLL",
+              "score": 47.06
+            },
+            {
+              "english": "Board Foot",
+              "code": "BFT",
+              "score": 44.44
+            }
+          ],
+          "destination": "MyGS1"
+        },
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "GPC",
+          "source_value": "Pharmaceutical Drugs",
+          "original": "Pharmaceutical Drugs",
+          "english": "Pharmaceutical Drugs",
+          "arabic": "العقاقير الصيدلانية",
+          "code": "10005845",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 33.33333333333333,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Pharmaceutical Drugs",
+              "code": "10005845",
+              "score": 100.0
+            },
+            {
+              "english": "Pharmaceutical Compounding - Bases",
+              "code": "10008141",
+              "score": 66.67
+            },
+            {
+              "english": "Veterinary Pharmaceuticals",
+              "code": "10000514",
+              "score": 65.22
+            }
+          ],
+          "destination": "MyGS1"
+        },
+        {
+          "worksheet": "Sheet",
+          "row": 2,
+          "field": "Target Market",
+          "source_value": "Whole World",
+          "original": "Whole World",
+          "english": "Whole World",
+          "arabic": "في جميع أنحاء العالم",
+          "code": "WW",
+          "method": "Exact English",
+          "score": 100.0,
+          "margin": 54.54545454545454,
+          "status": "accepted",
+          "reason": "",
+          "suggestions": [
+            {
+              "english": "Whole World",
+              "code": "WW",
+              "score": 100.0
+            },
+            {
+              "english": "Netherlands",
+              "code": "NL",
+              "score": 45.45
+            },
+            {
+              "english": "Switzerland",
+              "code": "CH",
+              "score": 45.45
+            }
+          ],
+          "destination": "MyGS1"
+        }
+      ],
+      "original_source_values": {
+        "2": [
+          null,
+          6221075150245,
+          "GTIN",
+          "Amrizole-N",
+          "أمريزول-إن",
+          "Drug",
+          "دواء",
+          "10 Vaginal Suppositories",
+          "10 لبوس مهبلي",
+          1,
+          "Base box",
+          "Whole World",
+          "Pharmaceutical Drugs",
+          null,
+          null,
+          null,
+          "24170/2019",
+          "14/02/2019",
+          "Human Pharmaceutical",
+          "Vaginal Suppositories",
+          "Carton box contains one (opaque milky PVC/LDPE) rotoplast moulda of 5 vaginal Suppositories with insert leaflet.\nCarton box contains 2 (opaque milky PVC/LDPE) rotoplast moulda of 5 vaginal Suppositories with insert leaflet.(TENDER & EXPORT ONLY)",
+          "علبة كرتونية تحتوي على قالب روتوبلاست واحد (كلوريد البولي فينيل / بولي إيثيلين منخفض الكثافة حليبي معتم) يحتوي على خمس تحاميل مهبلية، مع نشرة داخلية.\nعلبة كرتونية تحتوي على قالبي روتوبلاست (كلوريد البولي فينيل / بولي إيثيلين منخفض الكثافة حليبي معتم)، يحتوي كل منهما على خمس تحاميل مهبلية، مع نشرة داخلية. (للمناقصات والتصدير فقط)"
+        ]
+      },
+      "company_id": null,
+      "source_product_count": 1,
+      "candidate_counts": {
+        "MyGS1": 1,
+        "GI": 0,
+        "Import": 0
+      },
+      "ready_counts": {
+        "MyGS1": 1,
+        "GI": 0,
+        "Import": 0
+      },
+      "unique_rejected_count": 0,
+      "outputs": {
+        "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\pharma-preview\\test\\Combined_20261229_185914\\MyGS1_Ready_1_test.xlsx"
+      },
+      "issue_files": {},
+      "identical_duplicate_count": 0,
+      "identical_duplicate_file": null,
+      "identical_duplicate_rows": {},
+      "under_registration": false,
+      "matching_decisions": []
+    }
+  ],
+  "failed_sources": [],
+  "input_paths": [
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\under-test.xlsx",
+    "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\regular-test.xlsx"
+  ],
+  "cross_file_duplicate_gtins": [],
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "ready_counts": {
+    "MyGS1": 2,
+    "GI": 0,
+    "Import": 0
+  },
+  "outputs": {
+    "MyGS1 Under Registration": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\pharma-preview\\test\\Combined_20261229_185914\\UnderRegistration_MyGS1_Ready_1_test.xlsx",
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\pharma-preview\\test\\Combined_20261229_185914\\MyGS1_Ready_1_test.xlsx"
+  }
+}
