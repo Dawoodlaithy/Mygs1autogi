@@ -6,6 +6,7 @@ from openpyxl.utils.datetime import from_excel, WINDOWS_EPOCH
 import re
 from .general import template_book
 from ..config import SOURCE_HEADERS
+from ..text import text
 
 LABEL = 'Pharma'
 ENABLED = True
@@ -14,6 +15,42 @@ TEMPLATES = ()
 FORMATS = {'upload': 'Pharma Upload Template', 'gi': 'GI Template'}
 EXTRA = ('Drug Registration Number', 'Drug Registration Date', 'Product Type', 'Dosage Form', 'Pack Info English', 'Pack Info Arabic')
 HEADERS = ('Enter Data Below:', 'Barcode', 'Type', 'Trade Name English', 'Trade Name Arabic', *SOURCE_HEADERS[5:], *EXTRA)
+
+
+def _solid_form(value):
+    """Only compare explicit, unambiguous tablet and capsule descriptions."""
+    words = set(re.findall(r'\w+', text(value).casefold()))
+    tablets = words.intersection(('tablet', 'tablets', 'قرص', 'أقراص', 'اقراص'))
+    capsules = words.intersection(('capsule', 'capsules', 'كبسولة', 'كبسولات'))
+    if bool(tablets) != bool(capsules):
+        return 'tablet' if tablets else 'capsule'
+
+
+def consistency_reviews(records):
+    reviews = {}
+    names = {}
+    for number, row in records.items():
+        messages = []
+        for i in (3, 5, 7, 20):
+            if any(c.isalpha() and '\u0600' <= c <= '\u06ff' for c in text(row[i])):
+                messages.append(f'Arabic letters in {HEADERS[i]}: {row[i]}')
+        expected = _solid_form(row[19])
+        if expected:
+            for i in (7, 8, 20, 21):
+                actual = _solid_form(row[i])
+                if actual and actual != expected:
+                    messages.append(f'{HEADERS[i]} indicates {actual}, but Dosage Form is {row[19]}')
+        if messages:
+            reviews[number] = messages
+        english, arabic = (' '.join(text(v).casefold().split()) for v in row[3:5])
+        if english and arabic:
+            names.setdefault(arabic, set()).add(english)
+    for number, row in records.items():
+        arabic = ' '.join(text(row[4]).casefold().split())
+        if text(row[3]) and len(names.get(arabic, ())) > 1:
+            reviews.setdefault(number, []).append(
+                f'Trade Name Arabic "{row[4]}" has multiple English names: ' + ', '.join(sorted(names[arabic])))
+    return reviews
 
 
 def registration_cell_value(value, epoch=WINDOWS_EPOCH):

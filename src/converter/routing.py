@@ -631,6 +631,10 @@ def process_source(path, options, product_family, source, profile, before, confi
             found.append('Duplicate GTINs')
             messages.append('GTIN also occurs in another selected input workbook.')
         issues[p.row]=list(dict.fromkeys(found));details[p.row]=messages
+    if product_family == 'pharma':
+        for number, messages in pharma.consistency_reviews(records).items():
+            issues[number].append('Pharma Consistency Review')
+            details[number].extend(messages)
     if not effective_exception:
         duplicates=description_duplicates(resolved)
         for row,found in duplicates.items():
