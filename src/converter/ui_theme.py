@@ -50,18 +50,17 @@ def build_dashboard(app):
     canvas.grid(row=0, column=0, sticky='nsew')
     vertical = ttk.Scrollbar(viewport, orient='vertical', command=canvas.yview)
     vertical.grid(row=0, column=1, sticky='ns')
-    horizontal = ttk.Scrollbar(viewport, orient='horizontal', command=canvas.xview)
-    horizontal.grid(row=1, column=0, sticky='ew')
-    canvas.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+    canvas.configure(yscrollcommand=vertical.set)
+    app.action_bar = ttk.Frame(viewport, padding=(16, 6, 16, 4))
+    app.action_bar.grid(row=1, column=0, columnspan=2, sticky='ew')
     body = ttk.Frame(canvas, padding=(16, 16, 16, 10))
     window = canvas.create_window(0, 0, window=body, anchor='nw')
-    body.columnconfigure(0, weight=5)
-    body.columnconfigure(1, weight=3)
-    body.columnconfigure(2, weight=2)
+    for index, weight in enumerate((4, 3, 3)):
+        body.columnconfigure(index, weight=weight, uniform='dashboard')
     body.rowconfigure(9, weight=1)
     header = ttk.Frame(body)
     header.grid(row=0, column=0, columnspan=3, sticky='ew', pady=(0,16))
-    app.restart_button = ttk.Button(header, text='\u21bb Restart', command=app.restart)
+    app.restart_button = ttk.Button(header, text='\u21bb Restart', command=app.restart, width=9)
     header.columnconfigure(0, weight=1)
     app.restart_button.grid(row=0, column=2, sticky='ne', padx=(8, 0))
     heading = ttk.Frame(header)
@@ -73,7 +72,7 @@ def build_dashboard(app):
     features = ttk.Frame(body)
     features.grid(row=1, column=0, columnspan=3, sticky='ew', pady=(0,16))
     for column, (title, detail) in enumerate((('Supported GTINs', '622 → MyGS1 | Others → GI | Blank → Import'), ('Auto Validation', 'GTIN, Names, UOM, GPC & Data Rules'), ('Fuzzy Mapping', 'UOM, GPC & Country'), ('Smart Conversion', 'General, MD, Gsync, Import & Pharma'))):
-        features.columnconfigure(column, weight=1)
+        features.columnconfigure(column, weight=1, uniform='features')
         box = ttk.Frame(features, padding=8)
         box.grid(row=0, column=column, sticky='nsew')
         ttk.Label(box, text=title, font=('Segoe UI', 11, 'bold')).pack(anchor='w')
@@ -94,7 +93,7 @@ def build_dashboard(app):
     def focus(widget):
         canvas.yview_moveto(0)
         widget.focus_set()
-    navigation = ttk.Menubutton(header, text='Menu')
+    navigation = ttk.Menubutton(header, text='Menu', width=5)
     menu = tk.Menu(navigation, tearoff=False)
     navigation.configure(menu=menu)
     for label, command in (
@@ -109,20 +108,21 @@ def build_dashboard(app):
         tk.Button(sidebar, text=label, command=command, anchor='w', relief='flat', borderwidth=0, background='#0c2142', foreground='white', activebackground='#1769c2', activeforeground='white', font=('Segoe UI', 10), padx=10, pady=12).pack(fill='x', padx=5, pady=3)
     tk.Label(sidebar, text='GS1 Egypt', font=('Segoe UI', 16, 'bold'), background='#0c2142', foreground='white').pack(side='bottom', pady=28)
     compact = None
-    tight = None
+    last_layout = None
 
     pending_fit = None
 
     def fit_canvas():
         nonlocal pending_fit
         pending_fit = None
-        canvas.itemconfigure(window, width=max(canvas.winfo_width(), body.winfo_reqwidth()),
-                             height=max(canvas.winfo_height(), body.winfo_reqheight()))
+        canvas.itemconfigure(window, width=canvas.winfo_width())
         canvas.configure(scrollregion=canvas.bbox('all'))
 
     def resize(_event=None):
-        nonlocal compact, tight, pending_fit
-        narrow = shell.winfo_width() < 1250
+        nonlocal compact, last_layout, pending_fit
+        # Reserve space for the widest fixed control at the current font scale.
+        minimum = max(300, app.profile_button.winfo_reqwidth(), company_card.winfo_reqwidth())
+        narrow = shell.winfo_width() < max(1250, 235 + int(minimum / .3))
         if narrow != compact:
             compact = narrow
             if compact:
@@ -142,20 +142,41 @@ def build_dashboard(app):
             app.attachments.grid_configure(row=6 if compact else 5, column=0 if compact else 1,
                                            columnspan=3 if compact else 2, padx=0 if compact else (10, 0))
         width = canvas.winfo_width()
-        very_narrow = width < 700
-        if very_narrow != tight:
-            tight = very_narrow
-            for group, normal_columns, narrow_columns in app.reflow_groups:
-                columns = narrow_columns if tight else normal_columns
-                widgets = group if isinstance(group, tuple) else group.winfo_children()
+        # Size each group to its own card. Table columns scroll inside the table.
+        content = max(1, width - 32)
+        left = (content if compact else int(content * .4)) - 56
+        files = (content if compact else int(content * .6) - 10) - 50
+        tight = content < 680
+        layout = (width, compact, shell.winfo_height() < 1100)
+        if layout != last_layout:
+            last_layout = layout
+            if compact or layout[2]:
+                features.grid_remove()
+            else:
+                features.grid()
+            heading.grid_configure(row=1 if tight else 0, columnspan=3 if tight else 1)
+            for label, preferred in app.reflow_labels:
+                space = files if label is app.drop_label else left
+                label.configure(wraplength=max(100, min(preferred, space - 24)))
+            for group, normal_columns in app.reflow_groups:
+                actions = isinstance(group, tuple)
+                widgets = group if actions else group.winfo_children()
+                space = content if actions else files if group.master is app.attachments else left
+                widths = [widget.winfo_reqwidth() + 6 for widget in widgets]
+                if group in (app.general_controls, app.import_controls, app.pharma_controls):
+                    normal_columns = 1
+                for columns in range(normal_columns, 0, -1):
+                    if sum(max(widths[i::columns]) for i in range(columns)) <= space:
+                        break
                 for index, widget in enumerate(widgets):
                     row, column = divmod(index, columns)
                     widget.grid_configure(row=row, column=column, padx=(0, 6), pady=(0, 3))
-            heading.grid_configure(row=1 if tight else 0, columnspan=3 if tight else 1)
-            app.progress.grid_configure(row=2 if tight else 1, columnspan=2 if tight else 4)
-        for label, preferred in app.reflow_labels:
-            label.configure(wraplength=min(preferred, max(150, width - 65)))
-        available_heading = max(180, width - (40 if tight else 230 if compact else 145))
+                if actions:
+                    app.progress.grid_configure(row=row + 1, columnspan=columns)
+        header_buttons = app.restart_button.winfo_reqwidth()
+        if compact:
+            header_buttons += navigation.winfo_reqwidth()
+        available_heading = max(180, content - (8 if tight else header_buttons + 16))
         title_label.configure(wraplength=available_heading)
         subtitle.configure(wraplength=available_heading)
         app.results_empty.configure(wraplength=max(140, min(380, width - 90)))

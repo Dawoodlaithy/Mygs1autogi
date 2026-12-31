@@ -49,6 +49,9 @@ def headers(values, row, minimum, lead):
     if (labels[1:3] in (['barcode', 'type'], ['barocode', 'type'])
             and len(labels) >= 13 and labels[10] == 'uom' and labels[12] == 'gpc'):
         aliases = {**aliases, 'net': 9, 'tam': 11}
+    if {'sku', 'vairant english', 'barcode', 'functional name english', 'unit of measure',
+        'net', 'target', 'brand', 'gpc'} <= set(labels):
+        aliases = {**aliases, 'vairant english': 7, 'net': 9, 'target': 11, 'brand': 3}
     if customer_export(labels):
         aliases = {**ALIASES, 'brand english': 3, 'brand arabic': 4}
         for field, name in EXPORT_FIELDS.items():
@@ -261,6 +264,9 @@ class FlexibleSource(Source):
                         except ValueError as error:
                             if not routing or field != 1: raise
                             self.gtin_reviews[row] = str(error)
+                if (routing and self.path.suffix.lower() == '.csv'
+                        and re.fullmatch(r'[+-]?\d+(?:[.,]\d+)?[eE][+-]?\d+', text(values[1]))):
+                    self.gtin_reviews[row] = 'CSV barcode uses scientific notation. Supply the full GTIN as text.'
                 if values[1] is None:
                     values[1] = ''
                 if example_gtin(values[1]):

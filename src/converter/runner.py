@@ -51,6 +51,7 @@ class RunOptions:
     gi_template: Path | None = None
     company_ids: dict | None = None
     checkpoint: Callable[..., None] = lambda final=False: None
+    combine_files: bool = True
 
 
 def workflow_name(options):

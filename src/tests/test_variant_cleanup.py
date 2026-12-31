@@ -74,6 +74,17 @@ class VariantCleanupTests(unittest.TestCase):
         self.assertEqual(clean_descriptions(values, 'md', lowercase=True)[5], 'BODY LOTION')
         self.assertEqual(clean_descriptions(values, 'pharma', lowercase=True)[5], 'BODY LOTION')
 
+    def test_packaging_is_not_a_brand_typo(self):
+        values = [None] * 16
+        values[3:9] = ['Vyalev', 'فياليف', 'Treatment', 'لعلاج التقلبات',
+                       '120/2400MG Vial 7x10ml US/PR', '١٢٠/٢٤٠٠ مجم، فيال ٧ * ١٠ مل']
+        self.assertFalse(brand_function_review(values))
+        self.assertEqual(clean_descriptions(values, 'general')[8], values[8])
+        self.assertEqual(remove_brand_phrase('VIALS 10ml', 'VialsX'), ('VIALS 10ml', False))
+        self.assertEqual(remove_brand_phrase('فياليف فيال', 'فياليف'), ('فيال', False))
+        self.assertEqual(remove_brand_phrase('Vial 10ml', 'Vial'), ('10ml', False))
+        self.assertEqual(remove_brand_phrase('Vial Tri Pr', 'Trio Pro'), ('Vial Tri Pr', True))
+
     def test_input_products_and_generated_names(self):
         values = [None] * 16
         values[1:9] = ['8850207538811', 'GTIN', 'HITACHI', '\u0647\u064a\u062a\u0627\u0634\u064a',

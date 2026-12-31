@@ -25,7 +25,7 @@ from .mygs1_review import create_review, parse_pasted_errors, HEADERS, missing_r
 from openpyxl import load_workbook
 from .gtk_review import create_gtk_issue_files
 
-DROP_HINT = 'Drag Excel files here or click Browse / Attach Excel.'
+DROP_HINT = 'Drag Excel or CSV files here or click Browse / Attach Files.'
 RUNNING_DROP_MESSAGE = 'Conversion is running. Add files after the current run finishes.'
 
 
@@ -57,6 +57,10 @@ class ConverterApp:
     def __init__(self, root, input_dir, options, runner=run_files, *, drop_initialization_error=None):
         self.root, self.input_dir, self.options, self.runner = root, input_dir, options, runner
         self.files = []
+        self.file_states = {}
+        self.checked_files = set()
+        self.active_files = ()
+        self.combine_files = tk.BooleanVar(root, value=False)
         self.events = Queue()
         self.running = False
         self.worker = None
@@ -78,7 +82,7 @@ class ConverterApp:
             button = ttk.Radiobutton(mode_buttons, text=handler.LABEL, variable=self.mode, value=key, command=self.update_mode)
             button.grid(row=0, column=col, sticky="w", padx=(0, 12))
             self.controls.append(button)
-        self.reflow_groups.append((mode_buttons, 5, 3))
+        self.reflow_groups.append((mode_buttons, 5))
         self.description = tk.StringVar()
         self.md_general = tk.BooleanVar(value=options.general if options.mode == "md" else False)
         self.md_general_check = ttk.Checkbutton(modes, text="General", variable=self.md_general, command=self.update_mode)
@@ -114,7 +118,7 @@ class ConverterApp:
         self.reflow_labels.append((template_label, 380))
         template_button = ttk.Button(self.general_controls, text="Browse", command=self.browse_general_template)
         template_button.grid(row=0, column=1, sticky="w")
-        self.reflow_groups.append((self.general_controls, 2, 1))
+        self.reflow_groups.append((self.general_controls, 2))
         self.controls.append(template_button)
         self.gsync_controls = ttk.Frame(company_card)
         self.gsync_controls.grid(row=0, column=0, sticky="ew")
@@ -145,8 +149,10 @@ class ConverterApp:
         self.import_selector.grid(row=0, column=1, sticky='w')
         self.import_selector.bind('<<ComboboxSelected>>',lambda event:self.update_mode())
         self.import_hint=tk.StringVar()
-        ttk.Label(self.import_controls,textvariable=self.import_hint).grid(row=0, column=2, sticky='w')
-        self.reflow_groups.append((self.import_controls, 3, 1))
+        import_hint = ttk.Label(self.import_controls, textvariable=self.import_hint)
+        import_hint.grid(row=0, column=2, sticky='w')
+        self.reflow_labels.append((import_hint, 250))
+        self.reflow_groups.append((self.import_controls, 3))
         self.controls.append(self.import_selector)
         self.pharma_controls=ttk.Frame(modes)
         self.pharma_controls.grid(row=8,column=0,columnspan=8,sticky='ew',pady=6)
@@ -166,7 +172,7 @@ class ConverterApp:
         self.pharma_selector.grid(row=1,column=1,sticky='w',padx=5)
         review=ttk.Button(self.pharma_controls,text='Review Pharma mapping',command=self.review_pharma_mapping)
         review.grid(row=1,column=2,sticky='w')
-        self.reflow_groups.append((self.pharma_controls, 3, 1))
+        self.reflow_groups.append((self.pharma_controls, 3))
         self.controls.extend([browse_reference,self.pharma_selector,review])
         self.pharma_selector.bind('<<ComboboxSelected>>',lambda event:self.update_mode())
         self.destination_templates={}
@@ -177,13 +183,13 @@ class ConverterApp:
         for column, dest in enumerate(('MyGS1','GI','Import')):
             button=ttk.Button(routing_controls,text=f'{dest} destination reference',command=lambda d=dest:self.browse_destination_template(d))
             button.grid(row=0, column=column, sticky='w');self.controls.append(button)
-        self.reflow_groups.append((routing_controls, 3, 1))
+        self.reflow_groups.append((routing_controls, 3))
         self.routing_hint=tk.StringVar()
         routing_label = ttk.Label(references,textvariable=self.routing_hint,wraplength=480,style='Muted.TLabel')
         routing_label.pack(fill='x',pady=6)
         self.reflow_labels.append((routing_label, 480))
 
-        attachments = ttk.LabelFrame(body, text="Excel Attachments", padding=10)
+        attachments = ttk.LabelFrame(body, text="Excel / CSV Attachments", padding=10)
         attachments.grid(row=3, column=1, columnspan=2, sticky="nsew", padx=(10,0), pady=(0,10))
         self.attachments = attachments
         attachments.columnconfigure(0, weight=1)
@@ -191,9 +197,23 @@ class ConverterApp:
         self.drop_hint = tk.StringVar(value=DROP_HINT)
         self.drop_label = ttk.Label(attachments, textvariable=self.drop_hint, wraplength=900)
         self.drop_label.grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 6))
-        self.file_list = tk.Listbox(attachments, selectmode="extended", height=2, exportselection=False, bg="#f7faff", fg="#102547", selectbackground="#1769c2", relief="flat", highlightthickness=1, highlightbackground="#c7d7ed", font=("Segoe UI", 10))
-        self.file_list.grid(row=1, column=0, sticky="nsew")
-        self._drop_background = self.file_list.cget('background')
+        self.file_list = ttk.Treeview(attachments, columns=('Run','File','Status','Ready','Issues','Folder'),
+                                      show='headings', selectmode='extended', height=4)
+        for col,width in zip(self.file_list['columns'],(45,240,125,55,55,240)):
+            self.file_list.heading(col,text=col)
+            self.file_list.column(col,width=width,minwidth=40,stretch=col=='File')
+        self.file_list.tag_configure('Failed', foreground='#b42318')
+        self.file_list.tag_configure('Completed', foreground='#117147')
+        self.file_list.tag_configure('Review required', foreground='#985900')
+        self.file_list.bind('<Button-1>', self.toggle_attachment)
+        self.file_list.bind('<space>', self.toggle_attachment)
+        # Keep the table's preferred column widths out of the dashboard grid.
+        table_slot = ttk.Frame(attachments, width=1, height=self.file_list.winfo_reqheight())
+        table_slot.grid(row=1, column=0, sticky='nsew')
+        self.file_list.place(in_=table_slot, relwidth=1, relheight=1)
+        self.file_list.lift()
+        self._drop_background = self.file_list.cget('style')
+        ttk.Style().configure('Drop.Treeview',fieldbackground='#E9F4FF')
         scroll = ttk.Scrollbar(attachments, orient="vertical", command=self.file_list.yview)
         scroll.grid(row=1, column=1, sticky="ns")
         horizontal = ttk.Scrollbar(attachments, orient="horizontal", command=self.file_list.xview)
@@ -202,20 +222,28 @@ class ConverterApp:
         buttons = ttk.Frame(attachments)
         buttons.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self._drop_widgets = [attachments, self.file_list, self.drop_label, buttons, scroll, horizontal]
-        for column, (label, command) in enumerate((("Browse / Attach Excel", self.browse), ("Remove Selected", self.remove_selected), ("Clear", self.clear))):
+        modes_bar = ttk.Frame(attachments)
+        modes_bar.grid(row=4,column=0,sticky='w',pady=(4,0))
+        for i, label in enumerate(('Independent', 'Combined')):
+            radio = ttk.Radiobutton(modes_bar,text=label,variable=self.combine_files,value=bool(i))
+            radio.grid(row=0,column=i,padx=4)
+            self.controls.append(radio)
+        for i,(label,command) in enumerate((('Select pending',self.select_pending),
+                                           ('Retry failed',lambda:self.start_run('retry')),
+                                           ('Reprocess selected',lambda:self.start_run('reprocess'))),2):
+            button = ttk.Button(modes_bar,text=label,command=command)
+            button.grid(row=0,column=i)
+            self.controls.append(button)
+        self.reflow_groups.append((modes_bar, 5))
+        for column, (label, command) in enumerate((("Browse / Attach Files", self.browse), ("Remove Selected", self.remove_selected), ("Clear completed", self.clear_completed), ("Clear all", self.clear))):
             button = ttk.Button(buttons, text=label, command=command)
             button.grid(row=0, column=column, sticky="w")
             self.controls.append(button)
             self._drop_widgets.append(button)
-        self.reflow_groups.append((buttons, 3, 1))
+        self.reflow_groups.append((buttons, 4))
         self.reflow_labels.append((self.drop_label, 550))
 
-        actions = ttk.Frame(body)
-        actions.grid(row=7, column=0, columnspan=3, sticky="ew", pady=(0,10))
-        self.completed_runs = []
-        self.organized_folder = None
-        self.done_button = ttk.Button(actions, text='Task Done', command=self.task_done, state='disabled')
-        self.done_button.grid(row=0, column=1, sticky='w')
+        actions = self.action_bar
         self.run_button = ttk.Button(actions, text="Run Conversion", style="Run.TButton", command=self.start_run)
         self.run_button.grid(row=0, column=0, sticky="w")
         review_button = ttk.Menubutton(actions, text='Issue GTK')
@@ -223,16 +251,16 @@ class ConverterApp:
         review_menu.add_command(label='1. MyGS1 Issue Review', command=self.review_mygs1_issues)
         review_menu.add_command(label='2. Collect GTK Errors', command=self.review_gtk_issues)
         review_button.configure(menu=review_menu)
-        review_button.grid(row=0, column=2, sticky='w')
+        review_button.grid(row=0, column=1, sticky='w')
         self.controls.append(review_button)
         open_output = ttk.Button(actions, text="Open Output Folder", command=self.open_output)
-        open_output.grid(row=0, column=3, sticky="w")
+        open_output.grid(row=0, column=2, sticky="w")
         self.progress = ttk.Progressbar(actions, mode="indeterminate")
         self.progress.grid(row=1, column=0, columnspan=4, sticky='ew', pady=(5, 0))
-        action_buttons = (self.run_button, self.done_button, review_button, open_output)
-        self.reflow_groups.append((action_buttons, 4, 2))
-        self.status = tk.StringVar(value="Attach one or more Excel files to begin.")
-        self.status_label = ttk.Label(body, textvariable=self.status, style="Muted.TLabel", wraplength=700)
+        action_buttons = (self.run_button, review_button, open_output)
+        self.reflow_groups.append((action_buttons, 3))
+        self.status = tk.StringVar(value="Attach one or more Excel or CSV files to begin.")
+        self.status_label = ttk.Label(actions, textvariable=self.status, style="Muted.TLabel", wraplength=700)
         self.status_label.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(0, 8))
 
         results_frame = ttk.Frame(notebook, padding=8)
@@ -241,9 +269,9 @@ class ConverterApp:
         toolbar = ttk.Frame(results_frame)
         toolbar.grid(row=0, column=0, sticky="ew", pady=(0,8))
         result_hint = ttk.Label(toolbar, text="Select a result and press Ctrl+C to copy", style="Muted.TLabel")
-        result_hint.pack(side="left")
+        result_hint.pack(anchor="w")
         self.reflow_labels.append((result_hint, 380))
-        ttk.Button(toolbar, text="Export to Excel", command=self.export_results).pack(side="right")
+        ttk.Button(toolbar, text="Export to Excel", command=self.export_results).pack(anchor="e")
         results_frame.columnconfigure(0, weight=1)
         results_frame.rowconfigure(1, weight=1)
         columns = ("file", "ticket", "status", "input", "mygs1", "gi", "import", "issues", "review", "output")
@@ -259,7 +287,7 @@ class ConverterApp:
         xbar.grid(row=2, column=0, sticky="ew")
         self.results.configure(yscrollcommand=ybar.set, xscrollcommand=xbar.set)
         self.results.bind("<Control-c>", self.copy_results)
-        self.results_empty = ttk.Label(self.results, text="No results to display yet.\nAttach Excel files and run a conversion to see results here.", anchor="center", justify="center", style="Muted.TLabel")
+        self.results_empty = ttk.Label(self.results, text="No results to display yet.\nAttach Excel or CSV files and run a conversion to see results here.", anchor="center", justify="center", style="Muted.TLabel")
         self.results_empty.place(relx=0.5, rely=0.6, anchor="center")
         self.log = ScrolledText(log_page, height=8, wrap="word", state="disabled", font=("Consolas", 10), bg="#f7faff", fg="#102547", relief="flat", padx=12, pady=12)
         self.log.pack(fill="both", expand=True)
@@ -373,11 +401,11 @@ class ConverterApp:
         profile=Path(self.mapping_profile.get())
         return (self.pharma_template.get(),reference.stat().st_mtime_ns if reference.is_file() else None,self.pharma_output.get(),tuple((str(p),p.stat().st_mtime_ns if p.is_file() else None) for p in self.files),self.mapping_profile.get(),profile.stat().st_mtime_ns if profile.is_file() else None)
 
-    def pharma_reason(self):
+    def pharma_reason(self, files=None):
         if self.running: return 'Pharma conversion is running.'
         if not self.files: return 'Attach at least one input workbook.'
         if not self.ticket_id.get().strip(): return 'Enter a Ticket ID.'
-        for path in self.files:
+        for path in self.run_targets('pending') if files is None else files:
             if not path.is_file(): return f'Input workbook no longer exists: {path}. Replace or remove this attachment.'
         return ''
 
@@ -392,7 +420,7 @@ class ConverterApp:
             self.update_mode()
 
     def set_file_company_id(self):
-        selected=[self.files[i] for i in self.file_list.curselection()]
+        selected=[Path(i) for i in self.file_list.selection()]
         if not selected:
             self.status.set('Select attachment rows before setting their Company ID.');return
         value=simpledialog.askstring('GI Company ID','Company IDs separated by commas, e.g. 32276,19082912 (blank clears overrides):',parent=self.root)
@@ -515,7 +543,7 @@ class ConverterApp:
 
     def browse(self):
         if not self.running:
-            self.add_files(filedialog.askopenfilenames(parent=self.root, title="Attach Excel workbooks",
+            self.add_files(filedialog.askopenfilenames(parent=self.root, title="Attach Excel or CSV files",
                 initialdir=self.input_dir, filetypes=EXCEL_FILETYPES))
 
     def initialize_drop_support(self, initialization_error=None):
@@ -544,7 +572,7 @@ class ConverterApp:
                     widget.drop_target_unregister()
                 except Exception:
                     pass
-            message = 'Drag and drop is unavailable. Use Browse / Attach Excel.'
+            message = 'Drag and drop is unavailable. Use Browse / Attach Files.'
             self.drop_hint.set(message)
             self.status.set(message)
             self.append_log(message + '\nNative drag-and-drop initialization error:\n' + error)
@@ -569,11 +597,11 @@ class ConverterApp:
             return self.refuse_running_drop()
         if not self.drop_available:
             return 'refuse_drop'
-        self.file_list.configure(background='#E9F4FF')
+        self.file_list.configure(style='Drop.Treeview')
         return 'copy'
 
     def drop_leave(self, event=None):
-        self.file_list.configure(background=self._drop_background)
+        self.file_list.configure(style=self._drop_background)
         return 'copy'
 
     def drop_files(self, event):
@@ -588,7 +616,7 @@ class ConverterApp:
             selection = self.add_files(paths)
             return 'copy' if selection and selection.added else 'refuse_drop'
         except Exception as error:
-            self.status.set('Could not read dropped files. Use Browse / Attach Excel.')
+            self.status.set('Could not read dropped files. Use Browse / Attach Files.')
             self.append_log(f'Invalid file drop: {type(error).__name__}: {error}')
             return 'refuse_drop'
         finally:
@@ -714,7 +742,10 @@ class ConverterApp:
         selection = validate_attachments(paths, self.files)
         for path in selection.added:
             self.files.append(path)
-            self.file_list.insert('end', str(path))
+            self.checked_files.add(path)
+            self.file_list.insert('', 'end', iid=str(path))
+            self.set_file_state(path, 'Pending')
+            self.file_list.see(str(path))
             self.append_log(f'Attached: {path}')
         for path, category, reason in selection.skipped:
             self.append_log(f'Skipped: {path} — {reason}')
@@ -727,25 +758,79 @@ class ConverterApp:
         self.update_mode()
         return selection
 
-    def remove_selected(self):
+    def set_file_state(self, path, state, ready='', issues=''):
+        self.file_states[path] = state
+        if state not in ('Pending','Cancelled'):
+            self.checked_files.discard(path)
+        mark = '☑' if path in self.checked_files else '☐' if state in ('Pending','Cancelled') else '—'
+        self.file_list.item(str(path), values=(mark,path.name,state,ready,issues,str(path.parent)), tags=(state,))
+
+    def toggle_attachment(self, event):
+        if self.running:
+            return 'break'
+        if event.keysym == 'space':
+            item = self.file_list.focus()
+        elif self.file_list.identify_column(event.x)=='#1':
+            item = self.file_list.identify_row(event.y)
+        else:
+            return
+        if item:
+            path = Path(item)
+            if self.file_states[path] in ('Pending','Cancelled'):
+                self.checked_files.symmetric_difference_update({path})
+                self.set_file_state(path,self.file_states[path])
+            else:
+                self.status.set('Use Retry failed or highlight a row and choose Reprocess selected.')
+        return 'break'
+
+    def select_pending(self):
         if self.running:
             return
-        for index in reversed(self.file_list.curselection()):
-            del self.files[index]
-            self.file_list.delete(index)
+        for path in self.files:
+            if self.file_states[path] in ('Pending','Cancelled'):
+                self.checked_files.add(path)
+                self.set_file_state(path,self.file_states[path])
+
+    def remove_selected(self):
+        self.remove_files([Path(i) for i in self.file_list.selection()])
+
+    def clear_completed(self):
+        self.remove_files([p for p in self.files if self.file_states[p] in ('Completed','Review required')])
+
+    def remove_files(self, paths):
+        if self.running:
+            return
+        for path in paths:
+            self.files.remove(path)
+            self.file_list.delete(str(path))
+            self.file_states.pop(path)
+            self.checked_files.discard(path)
+            self.company_ids.pop(str(path),None)
+            self.pharma_profiles.pop(str(path),None)
         self.status.set(f"{len(self.files)} workbook(s) attached.")
         self.update_mode()
 
     def clear(self):
-        if not self.running:
-            self.files.clear()
-            self.file_list.delete(0, "end")
-            self.status.set("0 workbook(s) attached.")
-            self.update_mode()
+        self.remove_files(list(self.files))
 
-    def start_run(self):
+    def run_targets(self, action):
+        if action == 'retry':
+            return tuple(p for p in self.files if self.file_states[p]=='Failed')
+        if action == 'reprocess':
+            return tuple(Path(i) for i in self.file_list.selection())
+        return tuple(p for p in self.files if p in self.checked_files
+                     and self.file_states[p] in ('Pending','Cancelled'))
+
+    def start_run(self, action='pending'):
+        if self.running:
+            return
+        files = self.run_targets(action)
+        if self.files and not files:
+            self.status.set({'retry':'No failed files to retry.', 'reprocess':'Highlight the files to reprocess.'}.get(
+                action,'No pending files checked. Attach a workbook, retry failed files or reprocess selected rows.'))
+            return
         if self.mode.get()=='pharma':
-            reason = self.pharma_reason()
+            reason = self.pharma_reason(files)
             if reason:
                 self.status.set(reason)
                 self.append_log(f'Cannot start Pharma: {reason}')
@@ -784,21 +869,19 @@ class ConverterApp:
                         upload_template=self.destination_templates.get((family,'MyGS1')),
                         gi_template=self.destination_templates.get((family,'GI')),
                         import_template=self.destination_templates.get((family,'Import')))
-        files = tuple(self.files)
+        self.active_files = files
+        self.run_errors = []
+        options = replace(options, combine_files=self.combine_files.get())
         self.cancel_requested = Event()
         self.cancel_lock = Lock()
         self.finalizing = False
         options = replace(options, checkpoint=self.checkpoint)
         self.running = True
-        self.completed_runs = []
-        self.organized_folder = None
-        self.done_button.configure(state='disabled')
         self.drop_leave()
         for control in self.controls:
             control.configure(state="disabled")
-        self.file_list.configure(state="disabled")
+        self.file_list.state(['disabled'])
         self.update_mode()
-        self.results.delete(*self.results.get_children())
         self.results_empty.place_forget()
         self.progress.start(15)
         self.run_button.configure(text="Cancel", command=self.cancel_run, state="normal")
@@ -839,6 +922,23 @@ class ConverterApp:
         finally:
             self.events.put({"kind": "finished", "cancelled": cancelled, "failures": failures, "fatal": fatal, "ticket_id": options.ticket_id, "exception": options.exception, "workflow": workflow_name(options)})
 
+    def record_attachment_results(self, result):
+        trace = result.source_trace
+        for source in trace['sources'] if trace.get('combined') else [trace]:
+            path = Path(source['input_path'])
+            if path not in self.active_files:
+                continue
+            issues = source['unique_rejected_count']
+            ready = sum(source['ready_counts'].values())
+            if source.get('configuration_errors') or any('Configuration Review' in labels
+                                                          for labels in source['row_issues'].values()):
+                state = 'Failed'
+                details = ' '.join(source.get('configuration_errors',{}).values())
+                self.run_errors.append(f'{path.name}: {details or "Configuration review required. See the issue report."}')
+            else:
+                state = 'Review required' if issues else 'Completed'
+            self.set_file_state(path,state,ready,issues)
+
     def poll(self):
         try:
             while True:
@@ -878,12 +978,14 @@ class ConverterApp:
                     finally:
                         event['response'].put(selected)
                 elif kind == "start_file":
+                    self.set_file_state(Path(event['path']), 'Processing')
                     self.status.set(f"Processing {event['index']}/{event['total']}: {event['path'].name}")
                 elif kind == "progress":
                     self.status.set(f"Completed {event['completed']} of {event['total']} workbook(s).")
                 elif kind == "result":
                     self.results_empty.place_forget()
                     r = event["result"]
+                    self.record_attachment_results(r)
                     status = "Complete" if r.output else "No GI-ready products" if r.input_count else "No products"
                     if event.get("mode") in {"general", "md_general"} and not r.output:
                         status = "Ready to upload: 0"
@@ -896,24 +998,28 @@ class ConverterApp:
                         paths.append(str(r.identical_duplicate_file))
                     counts=lambda d:f'{r.ready_counts.get(d,0)}/{r.candidate_counts.get(d,0)}'
                     if event.get('mode')=='routed':status='Complete' if not r.rejected_count else 'Review rows'
-                    item = self.results.insert("", "end", values=(event["path"].name, r.ticket_id, status,
+                    self.results.insert("", "end", values=(event["path"].name, r.ticket_id, status,
                         r.input_count,counts('MyGS1'),counts('GI'),counts('Import'),r.rejected_count, r.review_count, " | ".join(paths) or "No product records found"))
-                    if r.run_dir and (r.output or r.outputs or r.issue_files or r.audit_path):
-                        self.completed_runs.append((item, r))
                 elif kind == "file_error":
+                    self.set_file_state(Path(event['path']), 'Failed')
+                    self.run_errors.append(f"{event['path'].name}: {event['message']}")
                     self.results_empty.place_forget()
                     self.results.insert("", "end", values=(event["path"].name, self.ticket_id.get(), "Failed", "", "", "", "", "", "", event["message"]))
                     self.append_log(f"ERROR {event['path']}: {event['message']}")
                 elif kind == "fatal":
+                    self.run_errors.append(event['message'])
                     self.append_log(f"RUN ERROR: {event['message']}")
                 elif kind == "finished":
                     self.running = False
+                    for path in self.active_files:
+                        if self.file_states[path] == 'Processing':
+                            self.set_file_state(path, 'Cancelled' if event['cancelled'] else 'Failed')
+                    self.active_files = ()
                     self.run_button.configure(text="Run Conversion", command=self.start_run)
-                    self.done_button.configure(state='normal' if self.completed_runs else 'disabled')
                     self.progress.stop()
                     for control in self.controls:
                         control.configure(state="normal")
-                    self.file_list.configure(state="normal")
+                    self.file_list.state(['!disabled'])
                     self.update_mode()
                     summary = f"{event['workflow']}. Ticket ID: {event['ticket_id']}. Exception: {'Enabled' if event['exception'] else 'Disabled'}. " + ("Run failed. See activity log." if event["fatal"] else
                                     f"Run complete. {event['failures']} file(s) failed. See results below.")
@@ -921,38 +1027,13 @@ class ConverterApp:
                         summary = "Conversion cancelled. You can start another run."
                     self.status.set(summary)
                     self.append_log(summary)
+                    if self.run_errors:
+                        messagebox.showwarning('Attachment processing failed',
+                            '\n\n'.join(self.run_errors) + '\n\nCorrect the file or settings and choose Retry failed.',
+                            parent=self.root)
         except Empty:
             pass
         self.poll_id = self.root.after(100, self.poll)
-
-    def task_done(self):
-        from .paths import organize_result
-        if self.running or not self.completed_runs:
-            return
-        destinations, failures = [], []
-        for item, result in self.completed_runs:
-            try:
-                folder = organize_result(result, self.options.output_dir)
-                destinations.append(folder)
-                paths = list(result.outputs.values()) + list(result.issue_files.values())
-                if result.matching_audit:
-                    paths.append(result.matching_audit)
-                if not paths and result.output: paths.append(result.output)
-                if result.identical_duplicate_file:
-                    paths.append(result.identical_duplicate_file)
-                values = list(self.results.item(item, 'values'))
-                values[-1] = ' | '.join(map(str, paths))
-                self.results.item(item, values=values)
-            except Exception as error:
-                self.append_log(traceback.format_exc())
-                failures.append(str(error))
-        if destinations:
-            self.organized_folder = destinations[-1].parent
-        if failures:
-            messagebox.showerror('Task Done failed', '\n'.join(failures), parent=self.root)
-        else:
-            self.done_button.configure(state='disabled')
-            messagebox.showinfo('Task Done', 'Completed files organized in:\n' + '\n'.join(map(str, destinations)), parent=self.root)
 
     def review_gtk_issues(self):
         if self.running:
@@ -1142,7 +1223,7 @@ class ConverterApp:
 
     def open_output(self):
         try:
-            folder = self.organized_folder or self.options.output_dir.resolve()
+            folder = self.options.output_dir.resolve()
             folder.mkdir(parents=True, exist_ok=True)
             if sys.platform == "win32":
                 os.startfile(folder)
