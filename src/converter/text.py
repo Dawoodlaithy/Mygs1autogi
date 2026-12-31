@@ -110,6 +110,13 @@ def clean_variants(values):
     return values
 
 
+_PACKAGING_TERMS = frozenset(_description_key(term) for term in (
+    'vial', 'vials', 'ampoule', 'ampoules', 'ampule', 'ampules',
+    'blister', 'blisters', 'syringe', 'syringes', 'bottle', 'bottles',
+    'فيال', 'فيالات', 'أمبول', 'أمبولات', 'قارورة', 'قوارير', 'زجاجة', 'زجاجات',
+))
+
+
 def remove_brand_phrase(value, brand):
     """Remove exact brands and one-character typos; flag less certain matches."""
     if not isinstance(value, str):
@@ -126,6 +133,9 @@ def remove_brand_phrase(value, brand):
         keys = [_description_key(m[0]) for m in window]
         candidate = ' '.join(keys)
         exact = keys == brand_tokens
+        # Packaging words can resemble a brand (فيال / فياليف). Keep exact matches.
+        if not exact and candidate in _PACKAGING_TERMS:
+            continue
         same_numbers = re.findall(r'\d+', candidate) == re.findall(r'\d+', target)
         similar = (len(target.replace(' ', '')) >= 6 and same_numbers
                    and all(a[:2] == b[:2] for a, b in zip(keys, brand_tokens)))

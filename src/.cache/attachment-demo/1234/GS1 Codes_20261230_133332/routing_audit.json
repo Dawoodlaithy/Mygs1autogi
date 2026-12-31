@@ -1,0 +1,198 @@
+{
+  "timings": {
+    "input_seconds": 0.00325,
+    "routing_seconds": 9.9e-05,
+    "references_seconds": 2e-06,
+    "validation_seconds": 0.002237,
+    "export_seconds": 0.651174,
+    "reconciliation_seconds": 0.004482
+  },
+  "reference_cache_hits": {},
+  "workflow": "general",
+  "input_path": "C:\\Users\\AhmedEl-Laithy\\Downloads\\GS1 Codes.csv",
+  "selected_sheet": "Input",
+  "header_row": 1,
+  "first_product_row": 2,
+  "field_mapping": {
+    "Barcode": {
+      "column": 3,
+      "source_header": "Barcode",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Functional Name English": {
+      "column": 4,
+      "source_header": "Functional Name English",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Unit Of Measures": {
+      "column": 5,
+      "source_header": "Unit of Measure",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "GPC": {
+      "column": 9,
+      "source_header": "GPC",
+      "method": "exact",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Sku Number": {
+      "column": 1,
+      "source_header": "SKU",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Variant English": {
+      "column": 2,
+      "source_header": "Vairant English",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Net Content": {
+      "column": 6,
+      "source_header": "Net",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Target Market": {
+      "column": 7,
+      "source_header": "Target",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "Brand Name English": {
+      "column": 8,
+      "source_header": "Brand",
+      "method": "alias",
+      "score": 100,
+      "runner_up": 0
+    },
+    "# Issues Margin": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Type": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Brand Name Arabic": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Functional Name Arabic": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Variant Arabic": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Image URL": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    },
+    "Product Status": {
+      "column": null,
+      "source_header": null,
+      "method": "unmapped",
+      "score": 0,
+      "runner_up": 0
+    }
+  },
+  "source_sha256": "7cad4210171ef00d475c4fee30e40985cbed49748bf0c28ed0ca137c12b82b42",
+  "source_unchanged": true,
+  "templates": {
+    "MyGS1": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Upload Mygs1.xlsx",
+    "GI": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Gysnc Sheet.xlsx",
+    "Import": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\Reference\\Import General.xlsx"
+  },
+  "configuration_errors": {},
+  "record_identities": [
+    [
+      "C:\\Users\\AhmedEl-Laithy\\Downloads\\GS1 Codes.csv",
+      "Input",
+      2
+    ]
+  ],
+  "destinations": {
+    "2": "Review"
+  },
+  "ready_source_rows": {},
+  "rejected_source_rows": [
+    2
+  ],
+  "row_issues": {
+    "2": [
+      "Routing Review"
+    ]
+  },
+  "details": {
+    "2": [
+      "CSV barcode uses scientific notation. Supply the full GTIN as text."
+    ]
+  },
+  "reference_value_mappings": [],
+  "original_source_values": {
+    "2": [
+      "83937935",
+      "B26 BLUE2 PLUS Flex 12+4CT MEA",
+      "8.00653E+12",
+      "Male Disposable Razor",
+      "Base box",
+      "1",
+      "Egypt",
+      "Blue II",
+      "10000370"
+    ]
+  },
+  "company_id": null,
+  "source_product_count": 1,
+  "candidate_counts": {
+    "MyGS1": 0,
+    "GI": 0,
+    "Import": 0
+  },
+  "ready_counts": {
+    "MyGS1": 0,
+    "GI": 0,
+    "Import": 0
+  },
+  "unique_rejected_count": 1,
+  "outputs": {},
+  "issue_files": {
+    "Routing Review_Review": "D:\\pythonwork\\MyGS1 Auto\\Mygs1autogi\\src\\.cache\\attachment-demo\\1234\\GS1 Codes_20261230_133332\\Routing Review_Review_1_1234.xlsx"
+  },
+  "identical_duplicate_count": 0,
+  "identical_duplicate_file": null,
+  "identical_duplicate_rows": {},
+  "under_registration": false,
+  "matching_decisions": []
+}

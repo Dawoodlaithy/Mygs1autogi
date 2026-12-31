@@ -483,7 +483,7 @@ def convert_file(path, options, configuration_cache=None):
     path=Path(path).resolve()
     if not path.is_file():raise ValueError(f'Input workbook no longer exists: {path}. Replace or remove this attachment.')
     from .readers import EXTENSIONS
-    if path.suffix.lower() not in EXTENSIONS:raise ValueError('Supported input formats: .xlsx, .xlsm, .xls, .xlsb.')
+    if path.suffix.lower() not in EXTENSIONS:raise ValueError('Supported input formats: .xlsx, .xlsm, .xls, .xlsb, .csv.')
     before=hashlib.sha256(path.read_bytes()).hexdigest()
     product_family=family(options)
     selected=(options.pharma_profiles or {}).get(str(path),options.mapping_profile)
@@ -764,7 +764,7 @@ def run_files(files, options, emit):
     if options.exception and (options.mode=='md' and options.general):raise ValueError(md_general.EXCEPTION_ERROR)
     if options.exception and options.mode=='import' and options.import_type=='md':raise ValueError(import_mode.EXCEPTION_ERROR)
     files=[Path(p) for p in files if not Path(p).name.startswith('~$')];failures=0;configuration_cache={}
-    if len(files) > 1:
+    if len(files) > 1 and options.combine_files:
         from .batch import run_combined_files
         return run_combined_files(files, options, emit)
     emit(dict(kind='log',message=HELP))
@@ -772,7 +772,12 @@ def run_files(files, options, emit):
         options.checkpoint()
         emit(dict(kind='start_file',path=path,index=index,total=len(files)))
         try:
-            result=convert_file(path,options,configuration_cache)
+            # Only the final workbook should disable cancellation of the queue.
+            current = options
+            if index < len(files):
+                from dataclasses import replace
+                current = replace(options, checkpoint=lambda final=False: options.checkpoint())
+            result=convert_file(path,current,configuration_cache)
             emit(dict(kind='result',path=path,result=result,mode='routed'))
             for line in result_lines(result):emit(dict(kind='log',message=line))
             # Configuration review is an actionable batch failure, even when other

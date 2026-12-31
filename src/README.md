@@ -1,6 +1,10 @@
 Use **Restart** at the top right to relaunch the app and load saved script updates. Restart is disabled during processing. Exported workbooks remain saved; unsaved selections reset.
 
-Selecting two or more input workbooks creates one **Combined** run with a single Ready workbook per destination (MyGS1, GI, Import), in every mode. Each source keeps its own confirmed mapping and Company IDs. GTINs repeated across selected files are rejected in all occurrences unless Exception is enabled; MD General and MD Import retain their existing Exception restrictions. Source-specific issue files remain separate, and original file/sheet/row identities are retained in Routing Diagnostics and `combined_audit.json`. Single-file runs are unchanged.
+The desktop defaults to **Independent**. Each new attachment starts checked and Pending. **Run Conversion** processes checked pending or cancelled workbooks in order, with separate outputs. Completed workbooks and those with product issues (**Review required**) stay out of later runs.
+
+Choose **Combined** before running related workbooks together to check duplicates across those files and merge compatible Ready sheets. Command-line batch runs keep this combined behavior. To include a completed workbook again, highlight it and the other desired rows and choose **Reprocess selected**. Highlighting a row is separate from checking its Run box.
+
+If a workbook fails, correct it at its existing path and click **Retry failed**. **Clear completed** removes finished attachments while keeping failed and pending files in the list.
 
 Pharma **Pack Info Arabic** spells English letters using Arabic letter names in their original order, e.g. `PVDC` becomes `بي في دي سي`. This applies only to that column; English pack information and other Arabic fields retain their existing rules. Numeric dimensions still use `*` for multiplication.
 
@@ -30,7 +34,7 @@ Input product tables may have headers and first products at arbitrary Excel rows
 
 ## Flexible input and completion update (November 2026)
 
-Desktop and batch processing accept `.xlsx`, `.xlsm`, `.xls`, and `.xlsb` inputs through the shared routing pipeline. Openpyxl reads XML workbooks, xlrd reads legacy XLS including cell number formats, and python-calamine reads binary XLSB. Text identifiers retain leading zeros; no reader can recover digits already lost when Excel stored an identifier as a number. Inputs are read without executing macros and outputs remain `.xlsx`.
+Desktop and batch processing accept `.xlsx`, `.xlsm`, `.xls`, `.xlsb`, and `.csv` inputs through the shared routing pipeline. CSV imports accept comma, semicolon and tab delimiters with UTF-8, UTF-16 with BOM, or Windows-1256 encoding. Supply full barcodes as text. Scientific notation in CSV barcodes triggers Routing Review. Openpyxl reads XML workbooks, xlrd reads legacy XLS including cell number formats, and python-calamine reads binary XLSB. Text identifiers retain leading zeros; no reader can recover digits already lost when Excel stored an identifier as a number. Inputs are read without executing macros and outputs remain `.xlsx`.
 
 Product tables can have arbitrary worksheet names and delayed headers. English and supported Arabic aliases, punctuation normalization, and conservative fuzzy mapping are shared across product families. Ambiguous sheets and mappings require selection. Metadata and example rows are skipped; product rows with blank GTIN still route to Import. Required fields and reference checks continue to apply.
 
@@ -38,15 +42,15 @@ Unambiguous reversed brand languages are swapped or moved to an empty destinatio
 
 Issue reports use a first-column `Issue` field with short labels separated by `; `. They preserve original source columns and include a Routing Diagnostics worksheet. Ready files keep their required upload column order.
 
-After processing, **Task Done** organizes each completed run under `Output/YYYYMMDD/TicketID/Source_RunTimestamp/`, using the local date when clicked. It moves the exclusively created run folder together, chooses another folder name on collision, updates displayed paths, and preserves failed file statuses. A failed move leaves the original folder and result paths intact; repeated successful clicks are safe. Open Output Folder follows the organized location.
+Results are saved automatically under `Output/<ticket>/<run folder>/`. **Open Output Folder** opens the output directory. Clearing attachments leaves saved files in place.
 
 This section supersedes older format and issue-layout descriptions below.
 
 # MyGS1 validator and GI desktop/batch converter
 
-## Attach Excel files with drag and drop
+## Attach Excel or CSV files with drag and drop
 
-The desktop attachment area accepts native Windows file drops through `tkinterdnd2`. Drop one or several workbooks onto the list or the surrounding **Drag Excel files here or click Browse / Attach Excel.** area. Files are attached in order; conversion starts only when you click **Run conversion**. Browse, Remove Selected, Clear, modes, Ticket ID, mappings, and mixed-GTIN routing keep their existing behavior.
+The desktop attachment area accepts native Windows file drops through `tkinterdnd2`. Drop one or several files onto the list or the surrounding **Drag Excel or CSV files here or click Browse / Attach Files.** area. Files are attached in order; conversion starts only when you click **Run conversion**. Browse, Remove Selected, Clear, modes, Ticket ID, mappings, and mixed-GTIN routing keep their existing behavior.
 
 Both Browse and dropping use the same validation. Only `.xlsx` is supported by the application; `.xls`, `.xlsm`, folders, missing/unreadable files, Excel `~$` temporary files, and duplicate full paths are skipped with reasons in the copyable activity log. Windows case variations of a path count as duplicates; distinct files with the same basename are allowed. Tcl list parsing preserves spaces, Arabic, parentheses, and accessible UNC/network paths. A mixed selection still adds its valid files and reports attached/skipped counts.
 
@@ -287,7 +291,7 @@ Set-Location 'D:\pythonwork\Mygs1-Gsync Auto\src'
 uv run main.py
 ```
 
-1. Attach `.xlsx` files using **Browse / Attach Excel**. It opens Input initially and also supports other folders. Review the visible list; only attached files are processed. Remove Selected and Clear edit the list. Excel lock files beginning with `~$` are ignored.
+1. Attach Excel or CSV files using **Browse / Attach Files**. It opens Input initially and also supports other folders. Review the visible list; only attached files are processed. Remove Selected and Clear edit the list. Excel lock files beginning with `~$` are ignored.
 2. Enter a **Ticket ID**. A nonblank value is required before Run is enabled. Leading zeros and the entered text are preserved. One Ticket ID applies to every file selected for that run.
 3. Choose **General**, **Gsync** (default), **MD**, **Import**, or **Pharma**. For Import, select General or MD in its required selector. Pharma requires reference, output-format selection and mapping review. Exception permits duplicates only in workflows that support it; MD General and Import MD disable it. Then Run.
 4. Review per-file source/GI-ready/unique-issue-row counts, generated paths, and the activity log. Select log text or result rows and press Ctrl+C to copy. Ctrl+A selects the log.

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from .readers import EXTENSIONS as EXCEL_EXTENSIONS
-EXCEL_FILETYPES = [('Excel workbooks', ' '.join('*'+ext for ext in EXCEL_EXTENSIONS))]
+EXCEL_FILETYPES = [('Excel and CSV files', ' '.join('*'+ext for ext in EXCEL_EXTENSIONS))]
 
 
 @dataclass
@@ -30,10 +30,10 @@ def validate_attachments(paths, existing=()):
                 continue
             path = path.resolve(strict=True)
             if path.is_dir():
-                result.skipped.append((str(path), 'folder', 'Folders cannot be attached; select individual Excel files'))
+                result.skipped.append((str(path), 'folder', 'Folders cannot be attached; select individual Excel or CSV files'))
                 continue
             if path.suffix.lower() not in EXCEL_EXTENSIONS:
-                result.skipped.append((str(path), 'unsupported', 'Unsupported format; select .xlsx, .xlsm, .xls or .xlsb'))
+                result.skipped.append((str(path), 'unsupported', 'Unsupported format; select .xlsx, .xlsm, .xls, .xlsb or .csv'))
                 continue
             if not path.is_file():
                 result.skipped.append((str(path), 'unavailable', 'Not a regular file'))
