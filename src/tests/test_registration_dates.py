@@ -7,6 +7,36 @@ from converter.pharma_conversion import validation_errors
 
 
 class RegistrationDateTests(unittest.TestCase):
+    def test_serial_dates_validate_and_round_trip(self):
+        from openpyxl.utils.datetime import MAC_EPOCH
+        from converter.routing import save_routed
+        from test_mygs1_review import TemporaryDirectory
+        book = Workbook()
+        sheet = book.active
+        for i, value in enumerate((43776, 43534, 60, 9999999), 1):
+            error = None if i <= 2 else 'Invalid Drug Registration Date'
+            self.assertEqual(registration_date_error(value), error)
+            sheet.cell(i, 1, value)
+            format_registration_date(sheet.cell(i, 1))
+        sheet['A5'] = 42314
+        format_registration_date(sheet['A5'], MAC_EPOCH)
+        expected = [[datetime(2019, 11, 7)], [datetime(2019, 3, 10)], [60],
+                    [9999999], [datetime(2019, 11, 7)]]
+        with TemporaryDirectory() as root:
+            save_routed(book, root / 'dates.xlsx', sheet.title, 1, expected, 1, diagnostics=False)
+        book.close()
+
+    def test_numeric_dates_before_validation(self):
+        from openpyxl.utils.datetime import to_excel
+        row = [None] * 22
+        for value in (43776, 43534.0):
+            row[17] = value
+            self.assertEqual(validation_errors(row), [])
+        for value in (2019, True, 43776.5, '43534', -1):
+            self.assertEqual(registration_date_error(value), 'Invalid Drug Registration Date')
+        tomorrow = to_excel(date.today() + timedelta(days=1))
+        self.assertEqual(registration_date_error(tomorrow), 'Drug Registration Date exceeds today')
+
     def test_day_first_normalization(self):
         for value in ('21-8-2025', '21.08.2025', '21/8/2025', '21\\8\\2025',
                       '21 August 2025', '21 Aug 2025', '2025-08-21', '21a8b2025',

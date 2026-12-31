@@ -49,7 +49,7 @@ def organize_result(result, output_root, now=None):
     owned = list(result.outputs.values()) + list(result.issue_files.values())
     if result.identical_duplicate_file:
         owned.append(result.identical_duplicate_file)
-    owned += [p for p in (result.output, result.audit_path) if p]
+    owned += [p for p in (result.output, result.audit_path, getattr(result, "matching_audit", None)) if p]
     if not owned or any(not Path(p).resolve().is_relative_to(old) for p in owned):
         raise ValueError('No completed outputs or invalid run file ownership.')
     owned_files = {Path(p).resolve() for p in owned}
@@ -69,6 +69,8 @@ def organize_result(result, output_root, now=None):
         return target / Path(path).resolve().relative_to(old) if path else None
     result.output = relocated(result.output)
     result.audit_path = relocated(result.audit_path)
+    if getattr(result, "matching_audit", None):
+        result.matching_audit = relocated(result.matching_audit)
     result.outputs = {k: relocated(v) for k, v in result.outputs.items()}
     result.issue_files = {k: relocated(v) for k, v in result.issue_files.items()}
     if result.identical_duplicate_file:

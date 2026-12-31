@@ -8,6 +8,8 @@ import unicodedata
 import re
 
 from openpyxl import load_workbook
+from openpyxl.comments import Comment
+from openpyxl.utils import get_column_letter
 from openpyxl.styles import PatternFill
 
 from .config import SOURCE_HEADERS, ALIASES
@@ -91,12 +93,22 @@ def missing_row_gtins(column, error):
 
 def parse_pasted_errors(value):
     """Parse a tab-separated error table copied from Excel or MyGS1."""
+    # Some chat copies mark every line break with a trailing backslash.
+    lines = value.splitlines()
+    if len(lines) > 1 and all(s.rstrip().endswith('\\') for s in lines if s.strip()):
+        value = '\n'.join(s.rstrip().removesuffix('\\') for s in lines)
     try:
         rows = list(csv.reader(StringIO(value), delimiter='\t', strict=True))
     except csv.Error as error:
         raise ValueError(f'Cannot read the pasted table: {error}') from error
     columns = None
     entries = []
+    pending_row = None
+    remaining = 0
+    group_count = ''
+    def incomplete():
+        return ValueError(f'Excel row {pending_row} declares {group_count} errors. '
+                          f'Copy the remaining {remaining} error line(s) for this product.')
     for line, row in enumerate(rows, 1):
         if not any(cell.strip() for cell in row):
             continue
@@ -119,22 +131,44 @@ def parse_pasted_errors(value):
                 row = ['', *row[:3]]
         if columns == [0, 1, 2, 3]:
             # A grouped browser row can omit both the row number and error count.
-            if len(row) >= 2 and missing_row_gtins(row[0], row[1]) and all(not c.strip() for c in row[2:]):
+            if (len(row) >= 2 and (missing_row_gtins(row[0], row[1]) or missing_row_sku(row[0], row[1]))
+                    and all(not c.strip() for c in row[2:])):
                 row = ['', '', row[0], row[1]]
             # Some reports insert an unlabelled category before Product Barcode.
             if (len(row) >= 5 and re.fullmatch(r'[1-9][0-9]*', row[0].strip())
                     and missing_row_gtins(row[3], row[4])
                     and all(not c.strip() for c in row[5:])):
                 row = [row[0], row[1], row[3], row[2].strip() + ': ' + row[4].strip()]
+            # MyGS1 merges row number and count cells across a product's errors.
+            # A browser may omit either or both of the empty cells on copy.
+            if remaining:
+                compact = [cell.strip() for cell in row]
+                while compact and not compact[-1]:
+                    compact.pop()
+                if len(compact) == 2 and not compact[0].isdigit():
+                    row = ['', '', *compact]
+                elif len(compact) == 3 and compact[0] in ('', pending_row):
+                    row = [compact[0], '', *compact[1:]]
         if len(row) <= max(columns):
             raise ValueError(f'Pasted line {line} has missing columns. Copy the complete error row, including its row number.')
         entry = tuple(row[c].strip() for c in columns)
+        lookup = not entry[0] and (missing_row_sku(entry[2],entry[3]) or missing_row_gtins(entry[2],entry[3]))
+        if remaining and not lookup:
+            if entry[0] not in ('', pending_row) or entry[1] not in ('', group_count):
+                raise incomplete()
+            entry = (pending_row, group_count, *entry[2:])
+            remaining -= 1
+        elif entry[0].isdigit() and re.fullmatch(r'[1-9][0-9]*', entry[1]):
+            pending_row, group_count = entry[:2]
+            remaining = int(group_count) - 1
         if not re.fullmatch(r'[1-9][0-9]*', entry[0]):
             if entry[0] or not (missing_row_sku(entry[2], entry[3]) or missing_row_gtins(entry[2], entry[3])):
                 raise ValueError(f'Pasted line {line} needs a valid Excel row number, or a missing-row error containing its SKU or GTINs.')
         if not entry[2] or not entry[3]:
             raise ValueError(f'Pasted line {line} needs a Column Name and Error Type.')
         entries.append(entry)
+    if remaining:
+        raise incomplete()
     if not entries:
         raise ValueError('Paste at least one error row, including the table headers.')
     return entries
@@ -146,22 +180,35 @@ def is_upload_action(column, error):
                                str(error or ''), re.IGNORECASE)))
 
 
-def review_error_name(entries):
-    names = []
-    for entry in entries:
-        message = str(entry[3] or '').strip()
-        lower = message.casefold()
-        if 'barcode' in lower and 'already exists' in lower:
-            name = 'Barcode already Exists'
-        elif 'barcode' in lower and ('belongs account' in lower or 'belong to' in lower or 'belongs to' in lower):
-            name = 'Barcode belongs to another account'
-        elif 'sku' in lower and 'already exists' in lower:
-            name = 'SKU already Exists'
-        else:
-            name = message
-        if name and name not in names:
-            names.append(name)
-    return names[0] if len(names) == 1 else 'Multiple Errors'
+def error_label(message):
+    """Group variable database messages without putting identifiers in filenames."""
+    from .brand_review import conflict
+    message = ' '.join(str(message or '').split())
+    lower = message.casefold()
+    direction = conflict(message)
+    if direction:
+        return direction.title() + ' Trade Name Conflict'
+    if 'registration number' in lower and ('product type' in lower or 'drug type' in lower) and 'already' in lower:
+        return 'Registration Conflict'
+    if 'barcode' in lower and 'already exists' in lower:
+        return 'Barcode Already Exists'
+    if 'barcode' in lower and 'account' in lower and 'belong' in lower:
+        return 'Barcode Another Account'
+    if 'sku' in lower and 'already exists' in lower:
+        return 'SKU Already Exists'
+    return message or 'Unspecified Error'
+
+
+def error_columns(source, name, label):
+    if label == 'Registration Conflict':
+        # Pharma has both Type (GTIN/GLN) and Product Type (drug category).
+        return [cell.column for cell in source[1]
+                if header_key(cell.value) in {'drugregistrationnumber','producttype','drugtype'}]
+    if label.startswith('Barcode '):
+        return issue_columns(source,'Barcode')
+    if label == 'SKU Already Exists':
+        return issue_columns(source,'SKU')
+    return issue_columns(source,name)
 
 
 def _single_sheet_bytes(book, title, output_title=None):
@@ -201,14 +248,20 @@ class ReviewResult:
     ready: int
     clean_path: Path | None = None
     upload: int = 0
+    corrected: int = 0
+    approved: int = 0
+    error_paths: tuple[Path, ...] = ()
 
 
 def create_review(ready_path, report_path, output_path, *, sheet_name=None, entries=None,
-                  clean_output_path=None, strict_rows=False, name_by_error=False):
+                  clean_output_path=None, strict_rows=False, name_by_error=False,
+                  brand_names_path=None, brand_reviewer=None):
     ready_path, output_path = Path(ready_path), Path(output_path)
     report_path = Path(report_path) if report_path is not None else None
     clean_output_path = Path(clean_output_path) if clean_output_path is not None else None
     sources = {ready_path.resolve()}
+    if brand_names_path:
+        sources.add(Path(brand_names_path).resolve())
     if report_path is not None:
         sources.add(report_path.resolve())
     if clean_output_path is not None:
@@ -268,6 +321,7 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
                     gtin_rows.setdefault(gtin, []).append(r)
         matched, unmatched = set(), 0
         grouped = {}
+        reported = {}
         upload_rows = set()
         error_entries = [entry for entry in entries if not is_upload_action(entry[2], entry[3])]
         unmatched_rows = []
@@ -302,6 +356,7 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
                     upload_rows.add(number)
                     continue
                 matched.add(number)
+                reported.setdefault(number, []).append((column, error))
                 names, messages = grouped.setdefault(number, ([], []))
                 for value, collected in ((column, names), (error, messages)):
                     text = str(value).strip() if value is not None else ''
@@ -310,10 +365,15 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
         if strict_rows and unmatched:
             raise ValueError('No files created. These row numbers, SKUs or GTINs do not uniquely identify products in the selected sheet: '
                              + ', '.join(dict.fromkeys(unmatched_rows)) + '. Correct the pasted errors or select the submitted Ready sheet.')
-        issue_sheet = book.copy_worksheet(source)
-        issue_sheet.title = 'MyGS1 Issue'
-        issue_sheet.data_validations = deepcopy(source.data_validations)
-        issue_sheet.conditional_formatting = deepcopy(source.conditional_formatting)
+        approved = set()
+        if brand_names_path and brand_reviewer:
+            from .brand_review import conflict, correct_brands, read_brands
+            if any(conflict(m) for _,messages in grouped.values() for m in messages):
+                approved = correct_brands(source, grouped, read_brands(brand_names_path), brand_reviewer)
+                for r in approved:
+                    names, messages = grouped[r]
+                    names[:] = [col for col, msg in reported[r] if not conflict(msg)]
+        corrected_rows = sorted(r for r in approved if not grouped[r][1])
         product_rows = [r for r in range(first_product, source.max_row + 1)
                         if any(source.cell(r, c).value is not None for c in range(1, source.max_column + 1))]
         def populate(target, rows):
@@ -331,16 +391,29 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
                 target.row_dimensions[dest].index = dest
                 for c in range(1, source.max_column + 1):
                     original = source.cell(original_row, c)
-                    value = original.value if original.data_type == 'f' else replace_fractions(original.value)
+                    value = original.value if original.data_type == 'f' or original_row in approved else replace_fractions(original.value)
                     cell = target.cell(dest, c, value)
                     cell.data_type = original.data_type
                     cell._style = copy(original._style)
                     cell.hyperlink = copy(original.hyperlink)
                     cell.comment = copy(original.comment)
-        ready_rows = [r for r in product_rows if r not in matched]
-        issue_rows = [r for r in product_rows if r in matched]
-        populate(issue_sheet, issue_rows)
+        remaining = matched - set(corrected_rows)
+        ready_rows = [r for r in product_rows if r not in remaining]
+        issue_rows = [r for r in product_rows if r in remaining]
+        categories = {}
+        for r in issue_rows:
+            for column, message in reported[r]:
+                original = str(message or '').strip()
+                if r in approved and original not in grouped[r][1]:
+                    continue
+                label = error_label(original) if name_by_error else 'MyGS1 Issue'
+                category = categories.setdefault(label, {})
+                category.setdefault(r, []).append((column, original))
+        if {r for category in categories.values() for r in category} != remaining:
+            raise ValueError('Reported errors do not reconcile with the affected products.')
         clean_sheet = None
+        if corrected_rows and clean_output_path is None:
+            clean_output_path = output_path.parent / f'Clean_{len(ready_rows)}.xlsx'
         if upload_rows and clean_output_path is None and ready_rows:
             clean_output_path = output_path.parent / f'Upload_{len(ready_rows)}.xlsx'
         if ready_rows and clean_output_path is not None:
@@ -349,35 +422,51 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
             clean_sheet.data_validations = deepcopy(source.data_validations)
             clean_sheet.conditional_formatting = deepcopy(source.conditional_formatting)
             populate(clean_sheet, ready_rows)
-        issue_sheet.cell(1, errors_column, 'Errors')
-        issue_sheet.column_dimensions[issue_sheet.cell(1, errors_column).column_letter].width = 80
-        yellow = PatternFill(fill_type='solid', fgColor='FFFFFF00')
-        for dest, original_row in enumerate(issue_rows, first_product):
-            names, messages = grouped[original_row]
-            for name in names:
-                for column in issue_columns(source, name):
-                    issue_sheet.cell(dest, column).fill = copy(yellow)
-            cell = issue_sheet.cell(dest, errors_column, '\n'.join(messages))
-            cell.data_type = 's'
-            cell.fill = copy(yellow)
-            alignment = copy(cell.alignment)
-            alignment.wrap_text = True
-            cell.alignment = alignment
         ready_count = len(ready_rows)
-        if name_by_error:
-            label = review_error_name(error_entries)
-            output_path = output_path.parent / (filename_component(label) + f'_{len(issue_rows)}.xlsx')
-            if clean_output_path is not None:
-                clean_output_path = clean_output_path.parent / (('Upload' if upload_rows else 'Clean') + f'_{ready_count}.xlsx')
-            for path in ([output_path] if issue_rows else []) + ([clean_output_path] if clean_sheet is not None else []):
-                if path.resolve() in sources:
-                    raise ValueError('Source files must be preserved. Choose another output folder.')
-                if path.exists():
-                    raise ValueError(f'Output already exists: {path.name}. Choose another output folder.')
+        if name_by_error and clean_sheet is not None:
+            prefix = 'Upload' if upload_rows else 'Clean'
+            clean_output_path = clean_output_path.parent / f'{prefix}_{ready_count}.xlsx'
+        yellow = PatternFill(fill_type='solid', fgColor='FFFFFF00')
+        exports = []
+        error_paths = []
+        for label, category in categories.items():
+            path = output_path
+            if name_by_error:
+                path = output_path.parent / f'{filename_component(label)}_{len(category)}.xlsx'
+            issue_sheet = book.copy_worksheet(source)
             issue_sheet.title = re.sub(r'[\x00-\x1f\\/*?:\[\]]', '_', label).strip("' ")[:31] or 'Errors'
-        exports = [(output_path, _single_sheet_bytes(book, issue_sheet.title))] if issue_rows else []
+            issue_sheet.data_validations = deepcopy(source.data_validations)
+            issue_sheet.conditional_formatting = deepcopy(source.conditional_formatting)
+            populate(issue_sheet, category)
+            issue_sheet.cell(1, errors_column, 'Errors')
+            issue_sheet.column_dimensions[get_column_letter(errors_column)].width = 48 if name_by_error else 80
+            for dest, reports in enumerate(category.values(), first_product):
+                for name, _ in reports:
+                    for col in error_columns(source, name, label):
+                        issue_sheet.cell(dest, col).fill = copy(yellow)
+                originals = list(dict.fromkeys(m for _,m in reports if m))
+                display = label if name_by_error else '\n'.join(dict.fromkeys(
+                    'Barcode already exists' if error_label(m)=='Barcode Already Exists' else m for m in originals))
+                cell = issue_sheet.cell(dest, errors_column, display)
+                cell.data_type = 's'
+                cell.fill = copy(yellow)
+                cell.comment = Comment('\n'.join(originals), 'MyGS1')
+                cell.comment.width = 420
+                alignment = copy(cell.alignment)
+                alignment.wrap_text = True
+                cell.alignment = alignment
+            exports.append((path, _single_sheet_bytes(book, issue_sheet.title)))
+            error_paths.append(path)
+            book.remove(issue_sheet)
         if clean_sheet is not None:
-            exports.append((clean_output_path, _single_sheet_bytes(book, clean_sheet.title, source.title if upload_rows else None)))
+            exports.append((clean_output_path, _single_sheet_bytes(book, clean_sheet.title, source.title if upload_rows or corrected_rows else None)))
+        reserved = set(sources)
+        for path,_ in exports:
+            if path.resolve() in reserved:
+                raise ValueError(f'Output conflicts with another file: {path.name}. Choose another folder.')
+            if path.exists():
+                raise ValueError(f'Output already exists: {path.name}. Choose another output folder.')
+            reserved.add(path.resolve())
         created = []
         try:
             for path, data in exports:
@@ -388,8 +477,9 @@ def create_review(ready_path, report_path, output_path, *, sheet_name=None, entr
             for path in created:
                 path.unlink()
             raise
-        return ReviewResult(output_path if issue_rows else None, len(matched), unmatched, len(error_entries), ready_count,
-                            clean_output_path if clean_sheet is not None else None, len(upload_rows - matched))
+        return ReviewResult(error_paths[0] if error_paths else None, len(remaining), unmatched, len(error_entries), ready_count,
+                            clean_output_path if clean_sheet is not None else None, len(upload_rows - remaining),
+                            len(corrected_rows), len(approved), tuple(error_paths))
     finally:
         if report is not None:
             report.close()

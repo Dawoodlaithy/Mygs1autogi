@@ -44,6 +44,8 @@ class RunOptions:
     import_type: str | None = None
     pharma_output: str | None = None
     pharma_profiles: dict | None = None
+    pharma_reviewer: Callable | None = None
+    pharma_mapper: Callable | None = None
     upload_template: Path | None = None
     import_template: Path | None = None
     gi_template: Path | None = None
